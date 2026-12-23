@@ -8,6 +8,10 @@ It lets an AI agent such as Claude, Copilot, Codex or OpenClaw read your bank ba
 
 It cannot move money. There is no payment code in it.
 
+[![Watch the film: Who's watching your money?](https://raw.githubusercontent.com/sbroenne/bank-cli-for-agents/main/assets/film.jpg)](https://youtu.be/-qjVClAY3HQ)
+
+[Watch the film](https://youtu.be/-qjVClAY3HQ) · [YouTube channel](https://www.youtube.com/@BankCLIForAgents) · [npm](https://www.npmjs.com/package/bank-cli-for-agents) · [Setup](#setup)
+
 ## Example
 
 You ask your agent: *"How much did I spend on groceries last month?"*
