@@ -257,7 +257,7 @@ Do this soon, because the address stops working after a while. Do not share it w
     say(`\nConnected for ${daysLeft(session.access.valid_until, deps.now())} days:`);
     for (const a of connected) say(`  ${[describe(a).name ?? "Account", maskNumber(a.number), a.currency].filter(Boolean).join(" ")}`);
     if (usable.length < session.accounts.length) say(`${session.accounts.length - usable.length} more could not be used. Check that they are linked in the Enable Banking control panel.`);
-    say("Your agent can now run: bank-cli-for-agents fetch");
+    say("Now let your agent run: bank-cli-for-agents fetch --since <date>\nDo this within an hour. Many banks send history older than 90 days only right after the login.");
   };
 
   const disconnect = async (name: string) => {

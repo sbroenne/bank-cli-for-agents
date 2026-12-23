@@ -27,7 +27,9 @@
 - `balance` can be `null`. Do not use `available` instead, because it can include an overdraft. Say that the real balance is not known.
 - `status` is `booked` or `pending`. Pending ones can still change or disappear.
 - Each account is listed once. Use `id` to tell accounts apart.
-- If `oldest` is later than the period you were asked about, run `fetch --since` with an earlier date, or say what is missing.
+- If `oldest` is later than the period you were asked about, run `fetch --since` with an earlier date, or say what is missing. Right after the user has connected a bank, run it once with a date a few years back: many banks send history older than 90 days only in the first hour.
+- Some banks ignore the date and send only their latest entries. Trade Republic sends the latest 100. If `oldest` stays late after `fetch --since`, asking again does not help. Totals before that date are incomplete.
+- `counterparty` and `description` can both be `null`, as with Trade Republic. Then say that these payments cannot be sorted by shop or purpose. Do not guess.
 
 ### When something fails
 

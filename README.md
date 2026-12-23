@@ -6,7 +6,7 @@ It lets an AI agent such as Claude, Copilot, Codex or OpenClaw read your bank ba
 
 It cannot move money. There is no payment code in it.
 
-> **Not released yet.** The package is not on npm. Do not run `npx bank-cli-for-agents` until this note is gone. Connecting and reading balances has been tried with two real banks on Windows. Downloading transactions has only been tested with made-up data so far.
+> **Not released yet.** The package is not on npm. Do not run `npx bank-cli-for-agents` until this note is gone. It has been tried with two real banks (DKB and Trade Republic) on Windows, and not yet on a Mac with a real bank.
 
 ## Example
 
@@ -64,6 +64,8 @@ bank-cli-for-agents connect "Example Bank" --country DE
 ```
 
 Your browser opens the bank's own login. Afterwards it says "can't reach this page" or "localhost refused to connect". That is normal: copy the whole address of that page from the address bar and paste it into the terminal.
+
+Then let your agent download your history within an hour, for example with `fetch --since 2024-01-01`. Many banks send anything older than 90 days only right after the login.
 
 Access lasts up to 90 days. Run the same command again to renew it.
 
