@@ -31,7 +31,7 @@
 
 ### When something fails
 
-Results are JSON on standard output. Errors are JSON on standard error, with `code`, `message` and `next_step`.
+Results are JSON on standard output. Errors are JSON on standard error, with `code`, `message` and `next_step`. When started through `npx`, add `--silent` right after `npx`, or npm mixes its own lines into standard error.
 
 | Exit code | Meaning | What to do |
 |---|---|---|

@@ -231,6 +231,17 @@ test("an interrupted setup continues with the same key", async () => {
   assert.equal(second.out.match(/-----BEGIN[^]*?-----END/)?.[0], first.out.match(/-----BEGIN[^]*?-----END/)?.[0]);
 });
 
+test("a mistyped application ID is explained and not saved", async () => {
+  using w = new World();
+  w.failures = [{ match: "/application", status: 403, body: '{"code":403,"message":"Application does not exist"}' }];
+  const wrong = await w.setup();
+  assert.equal(wrong.code, 3);
+  assert.match(wrong.err, /did not accept.*\n.*control panel/);
+  w.failures = [];
+  assert.equal((await w.setup()).code, 0);
+  assert.equal(w.answers.length, 0, "must ask for the ID again");
+});
+
 test("commands for the user never wait when nobody is at the terminal", async () => {
   using w = new World();
   w.interactive = false;

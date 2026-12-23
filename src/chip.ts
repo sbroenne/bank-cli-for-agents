@@ -67,6 +67,7 @@ const pem = (der: string, type: "spki" | "pkcs1") => createPublicKey({ key: b64(
 // Runs in the Windows PowerShell that ships with Windows. No double quotes, so that it can be passed as one argument.
 const WINDOWS_SCRIPT = `
 $ErrorActionPreference = 'Stop'
+$env:PSModulePath = $PSHOME + '\\Modules'
 try {
   $in = [Console]::In.ReadToEnd() | ConvertFrom-Json
   Add-Type -AssemblyName System.Core
@@ -120,7 +121,7 @@ try {
 export function windowsChip(name = "bank-cli-for-agents", provider = "Microsoft Platform Crypto Provider"): Chip {
   const root = process.env.SystemRoot ?? "C:\\Windows";
   const shell = join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-  // Only what PowerShell needs. In particular no PSModulePath, which could load other code.
+  // Only what PowerShell needs. The script itself limits add-ons to the ones that come with Windows: safer, and much faster.
   const env: NodeJS.ProcessEnv = {};
   for (const k of ["SystemRoot", "windir", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA"]) if (process.env[k]) env[k] = process.env[k];
   const run = (op: string, data = "") => call(shell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_SCRIPT], { op, name, provider, data }, env);

@@ -115,12 +115,12 @@ function explain(status: number, body: string): BankError {
     case "ASPSP_PSU_ACTION_REQUIRED":
       return new BankError("bank_needs_user", EXIT.needsUser, "The bank wants the user to do something first.", "Ask the user to log in to their bank and check for messages.");
   }
-  if (status === 401)
+  if (status === 401 || (status === 403 && /application does not exist/i.test(body)))
     return new BankError(
       "application_rejected",
       EXIT.needsUser,
       "Enable Banking did not accept this computer's application.",
-      "Ask the user to check that this computer's clock is right and that the application still exists, then run setup.",
+      "Ask the user to check in the Enable Banking control panel that the application exists and has this computer's key, and that this computer's clock is right. Then run setup again, with --start-over if the application was deleted.",
     );
   return new BankError("bank_failed", EXIT.bank, `The request failed at Enable Banking or the bank (${status}${code && ` ${code}`}).`, "Try again later.");
 }
