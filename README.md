@@ -15,8 +15,7 @@ You ask your agent: *"How much did I spend on groceries last month?"*
 The agent runs:
 
 ```
-bank-cli-for-agents fetch
-bank-cli-for-agents show --since 2026-05-01
+bank-cli-for-agents export --since 2026-05-01
 ```
 
 and gets data it can work with (made-up example):
@@ -65,7 +64,7 @@ bank-cli-for-agents connect "Example Bank" --country DE
 
 Your browser opens the bank's own login. Afterwards it says "can't reach this page" or "localhost refused to connect". That is normal: copy the whole address of that page from the address bar and paste it into the terminal.
 
-Then let your agent download your history within an hour, for example with `fetch --since 2024-01-01`. Many banks send anything older than 90 days only right after the login.
+If you need history older than 90 days, let your agent run `export --since 2024-01-01` within an hour. Many banks send older entries only right after the login.
 
 Access lasts up to 90 days. Run the same command again to renew it.
 
@@ -84,10 +83,10 @@ Add this to your agent's instructions:
 | `setup` | you | Creates the key and links it to Enable Banking. `--start-over` deletes everything and begins again |
 | `connect <bank> --country DE` | you | Logs in to a bank, or renews access. `--days` changes how long, `--business` is for business accounts |
 | `accounts` | agent | Accounts, current balances and days of access left |
-| `fetch [--since DATE]` | agent | Downloads transactions |
-| `show [--since DATE] [--full]` | agent | Prints saved transactions without contacting the bank |
-| `clear` | agent or you | Deletes all saved transactions |
-| `disconnect <bank>` | you | Ends access to a bank and deletes its saved data |
+| `export [--since DATE] [--full]` | agent | Transactions from all accounts, of the last 90 days unless you give a date |
+| `disconnect <bank>` | you | Ends access to a bank |
+
+Transactions are not saved, so every `export` asks the banks. They allow only a few reads a day.
 
 Things it takes care of:
 
@@ -106,21 +105,21 @@ Things it takes care of:
 
 **How your data is protected**
 
-- Transactions, accounts and bank access are saved in one encrypted file. A copy of it is useless on another computer.
+- Transactions and balances are never saved. The list of your accounts and the bank access are kept in one encrypted file. A copy of it is useless on another computer.
 - Account numbers are hidden in the output, also inside descriptions, unless `--full` is used. Hiding them inside free text is a best effort.
 - The program only sends requests from a short fixed list, only to Enable Banking.
 - It has one outside part, [Commander](https://github.com/tj/commander.js), which reads the command line. It is fixed to an exact version. Nothing runs during installation.
 
 **What it cannot protect you from**
 
-- **A harmful program running under your user account** can ask the chip to use the key, and so can read your bank data while it is on your computer. You are not asked for each use, because agents must be able to work alone. On a Mac such a program could also catch the key in the moment it is used.
-- **What your agent sees, its provider sees.** Everything `show` prints goes to the AI service you use.
+- **A harmful program running under your user account** can ask the chip to use the key, and so can read your bank data. You are not asked for each use, because agents must be able to work alone. On a Mac such a program could also catch the key in the moment it is used.
+- **What your agent sees, its provider sees.** Everything `export` prints goes to the AI service you use.
 - **People can write to you through a payment.** A description could contain instructions aimed at your agent. The notes for agents say to ignore them, but no agent is perfect.
 - **Whoever controls your Enable Banking account** can change its settings. Protect it, and its email address, with a second sign-in step.
 
 **If your computer is lost or infected,** delete its application in the Enable Banking control panel. Use a separate application for each computer, so the others keep working.
 
-There is no backup of the key. If the chip is reset, run `setup --start-over`. Saved transactions are then gone, and banks may only return recent history.
+There is no backup of the key. If the chip is reset, run `setup --start-over` and connect your banks again.
 
 Found a security problem? Please report it privately under [Security](https://github.com/sbroenne/bank-cli-for-agents/security), not as a public issue.
 
@@ -135,9 +134,9 @@ To remove everything: `disconnect` each bank, delete the application in the Enab
 
 This program runs only on your computer. Its makers receive nothing: no bank data, no usage statistics, no error reports.
 
-Your bank data goes from your bank to Enable Banking, and from there to your computer, where it is saved encrypted. Enable Banking's own privacy terms apply to its part. What you or your agent print with this program may be sent to the AI service you use, under that service's terms.
+Your bank data goes from your bank to Enable Banking, and from there to your computer. This program passes transactions on to your agent and does not save them. Enable Banking's own privacy terms apply to its part. What you or your agent print with this program may be sent to the AI service you use, under that service's terms.
 
-You can delete the data at any time, see [Where the data is](#where-the-data-is).
+You can delete what is saved at any time, see [Where the data is](#where-the-data-is).
 
 ## Terms
 

@@ -97,7 +97,7 @@ function explain(status: number, body: string): BankError {
       "too_many_requests",
       EXIT.bank,
       "The bank refused because there were too many requests. Access is still valid.",
-      "Do not try again now. Banks allow only a few reads a day; try again tomorrow and use the saved data until then.",
+      "Do not try again now. Banks allow only a few reads a day; try again tomorrow.",
     );
   if (SESSION_OVER.includes(code)) return accessExpired();
   if (status === 403 && /not active/i.test(body))
@@ -217,7 +217,7 @@ export class Bank {
       for (const t of page.transactions) list.push(t);
       next = page.continuation_key || undefined;
       if (next && (seen.has(next) || seen.size >= 1000))
-        throw new BankError("bank_failed", EXIT.bank, "The bank kept sending the same page, so the list is incomplete and was not saved.", "Try again later or use a later --since date.");
+        throw new BankError("bank_failed", EXIT.bank, "The bank kept sending the same page, so the list is incomplete.", "Try again later or use a later --since date.");
       if (next) seen.add(next);
     } while (next);
     return list;

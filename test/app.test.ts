@@ -10,7 +10,7 @@ import { account, APP_ID, booking, fakeChip, uuid, World } from "./world.ts";
 const IBAN_A = "DE02120300000000202051";
 const IBAN_B = "DE02500105170137075030";
 
-test("setup, connect, accounts, fetch and show work together", async () => {
+test("setup, connect, accounts and export work together", async () => {
   using w = new World();
   const setup = await w.setup();
   assert.equal(setup.code, 0, setup.err);
@@ -40,16 +40,14 @@ test("setup, connect, accounts, fetch and show work together", async () => {
       access_days_left: 90,
     },
   );
-  const fetched = await w.run("fetch");
-  assert.equal(fetched.code, 0);
-  assert.equal(fetched.json().accounts[0].new, 1);
-
-  w.requests = [];
-  const show = (await w.run("show")).json();
-  assert.equal(w.requests.length, 0, "show must not contact the bank");
-  assert.equal(show.transactions[0].amount, -12.34);
-  assert.equal(show.transactions[0].counterparty, "Example Shop");
-  assert.equal(show.transactions[0].description, "Order 5");
+  const exported = await w.run("export");
+  assert.equal(exported.code, 0);
+  const { since, accounts: list, transactions } = exported.json();
+  assert.equal(since, "2026-03-17");
+  assert.equal(list[0].oldest, "2026-06-01");
+  assert.equal(transactions[0].amount, -12.34);
+  assert.equal(transactions[0].counterparty, "Example Shop");
+  assert.equal(transactions[0].description, "Order 5");
 });
 
 test("connect asks for 90 days, and never more than the bank allows", async () => {
@@ -82,44 +80,34 @@ test("an unknown bank name shows similar names and starts no login", async () =>
   assert.ok(!w.requests.includes("POST /auth"));
 });
 
-test("renewing access lists the account once, keeps its transactions and ends the old access", async () => {
-  using w = await World.connected(account(1, IBAN_A, { transactions: [booking("2026-06-01", -5)] }));
-  await w.run("fetch");
+test("renewing access lists the account once and ends the old access", async () => {
+  using w = await World.connected(account(1, IBAN_A));
   w.interactive = true;
   const renewed = await w.connect([account(2, IBAN_A)]);
   assert.equal(renewed.code, 0, renewed.err);
   assert.deepEqual(w.sessionsEnded, [uuid(100)]);
-  const show = (await w.run("show")).json();
-  assert.equal(show.accounts.length, 1);
-  assert.equal(show.transactions.length, 1);
+  assert.equal((await w.run("accounts")).json().accounts.length, 1);
 });
 
-test("fetch reads every page, and saves nothing when a later page fails", async () => {
+test("export reads every page, and gives no half list when a later page fails", async () => {
   const transactions = Array.from({ length: 5 }, (_, i) => booking(`2026-06-0${i + 1}`, -1));
-  using w = await World.connected(account(1, IBAN_A, { transactions }));
+  using w = await World.connected(account(1, IBAN_A, { transactions }), account(2, IBAN_B, { transactions: [booking("2026-06-01", -9)] }));
   w.pageSize = 2;
   w.failures = [{ match: "continuation_key=4", status: 500, body: "{}" }];
-  assert.equal((await w.run("fetch")).code, 4);
-  assert.equal((await w.run("show")).json().transactions.length, 0);
+  const failed = await w.run("export");
+  assert.equal(failed.code, 5);
+  assert.deepEqual(failed.json().transactions.map((t: { amount: number }) => t.amount), [-9]);
+  assert.equal(failed.json().problems.length, 1);
   w.failures = [];
-  assert.equal((await w.run("fetch")).code, 0);
-  assert.equal((await w.run("show")).json().transactions.length, 5);
+  assert.equal((await w.run("export")).json().transactions.length, 6);
 });
 
-test("a later fetch replaces what changed, keeps older history and leaves no gap", async () => {
-  const a = account(1, IBAN_A, { transactions: [booking("2026-04-01", -1), booking("2026-06-14", -7, { status: "PDNG" })] });
-  using w = await World.connected(a);
-  await w.run("fetch");
-  a.transactions = [booking("2026-06-15", -7)];
-  await w.run("fetch");
-  const list = (await w.run("show")).json().transactions as Array<{ date: string; status: string }>;
-  assert.deepEqual(list.map((t) => [t.date, t.status]), [["2026-04-01", "booked"], ["2026-06-15", "booked"]]);
-
-  w.now += 40 * 86_400_000;
-  await w.run("fetch", "--since", "2026-07-20");
-  w.requests = [];
-  await w.run("fetch");
-  assert.match(w.requests[0], /date_from=2026-06-01/);
+test("export leaves out what is older than asked for, but says how far back the bank went", async () => {
+  // Without a booking date the made-up bank sends it whatever date was asked for.
+  using w = await World.connected(account(1, IBAN_A, { transactions: [booking("", -1, { booking_date: undefined, value_date: "2026-01-01" }), booking("2026-06-10", -2)] }));
+  const result = (await w.run("export", "--since", "2026-06-01")).json();
+  assert.deepEqual(result.transactions.map((t: { amount: number }) => t.amount), [-2]);
+  assert.equal(result.accounts[0].oldest, "2026-01-01");
 });
 
 test("one failing account does not hide the others", async () => {
@@ -138,7 +126,7 @@ test("one failing account does not hide the others", async () => {
 
 test("an answer that makes no sense only affects its own account", async () => {
   using w = await World.connected(account(1, IBAN_A, { transactions: [{} as never] }), account(2, IBAN_B));
-  const result = await w.run("fetch");
+  const result = await w.run("export");
   assert.equal(result.code, 5);
   assert.equal(result.json().problems[0].code, "bank_failed");
 });
@@ -156,7 +144,7 @@ test("ended access is recognised and the bank is left alone afterwards", async (
 
   w.requests = [];
   w.now += 91 * 86_400_000;
-  assert.equal((await w.run("fetch")).code, 3);
+  assert.equal((await w.run("export")).code, 3);
   assert.equal(w.requests.length, 0);
 });
 
@@ -179,24 +167,25 @@ test("account numbers are hidden unless --full is given", async () => {
       ],
     }),
   );
-  await w.run("fetch");
-  const hidden = (await w.run("show")).out + (await w.run("accounts")).out;
+  const hidden = (await w.run("export")).out + (await w.run("accounts")).out;
   for (const part of ["20201555", "2020 1555", "1203", "4111", "12345678"]) assert.ok(!hidden.includes(part), part);
   assert.match(hidden, /invoice 4711/);
-  const full = (await w.run("show", "--full")).out;
+  const full = (await w.run("export", "--full")).out;
   assert.ok(full.includes("GB33BUKB20201555555555") && full.includes(IBAN_A));
 });
 
-test("nothing readable is on disk, and a copy without the chip is useless", async () => {
+test("transactions are not saved, nothing readable is on disk, and a copy without the chip is useless", async () => {
   using w = await World.connected(account(1, IBAN_A, { transactions: [booking("2026-06-01", -5, { creditor: { name: "Example Shop" } })] }));
-  await w.run("fetch");
+  const before = readFileSync(join(w.dataDir, "data.enc"));
+  await w.run("export");
+  assert.deepEqual(readFileSync(join(w.dataDir, "data.enc")), before);
   assert.deepEqual(readdirSync(w.dataDir).sort(), ["data.enc", "key.json"]);
   const files = readdirSync(w.dataDir).map((f) => readFileSync(join(w.dataDir, f), "latin1")).join();
   for (const secret of ["Example Shop", IBAN_A, "Example Bank", APP_ID, uuid(1), uuid(100), "PRIVATE"]) assert.ok(!files.includes(secret), secret);
   for (const token of w.tokens) assert.ok(!files.includes(token));
 
   w.chip = fakeChip();
-  assert.equal((await w.run("show")).code, 1);
+  assert.equal((await w.run("export")).code, 1);
 });
 
 test("damaged saved data gives a clear answer", async () => {
@@ -205,7 +194,7 @@ test("damaged saved data gives a clear answer", async () => {
   const content = readFileSync(path);
   content[content.length - 1] ^= 1;
   writeFileSync(path, content);
-  const result = await w.run("show");
+  const result = await w.run("export");
   assert.equal(result.code, 3);
   assert.equal(result.error().code, "saved_data_damaged");
 });
@@ -257,18 +246,18 @@ test("commands for the user never wait when nobody is at the terminal", async ()
 test("wrong usage is reported as JSON with exit code 2", async () => {
   using w = new World();
   w.interactive = false;
-  for (const argv of [["shwo"], ["show", "--fulll"], ["show", "extra"], ["show", "--since", "2026-02-31"], ["fetch", "--since", "2027-01-01"], ["connect", "x"], ["connect", "x", "--country", "Germany"]]) {
+  for (const argv of [["exprot"], ["export", "--fulll"], ["export", "extra"], ["export", "--since", "2026-02-31"], ["export", "--since", "2027-01-01"], ["connect", "x"], ["connect", "x", "--country", "Germany"]]) {
     const result = await w.run(...argv);
     assert.equal(result.code, 2, argv.join(" "));
     assert.equal(result.out, "");
     assert.equal(result.error().code, "wrong_usage");
   }
-  assert.match((await w.run("shwo")).error().message, /show/);
+  assert.match((await w.run("exprot")).error().message, /export/);
 });
 
 test("help works everywhere, before setup", async () => {
   using w = new World();
-  for (const argv of [[], ["--help"], ...["setup", "connect", "accounts", "fetch", "show", "clear", "disconnect"].map((c) => [c, "--help"])]) {
+  for (const argv of [[], ["--help"], ...["setup", "connect", "accounts", "export", "disconnect"].map((c) => [c, "--help"])]) {
     const result = await w.run(...argv);
     assert.equal(result.code, 0);
     assert.equal(result.err, "");
@@ -279,7 +268,7 @@ test("help works everywhere, before setup", async () => {
 test("messages show the command the way it was started", async () => {
   using w = new World();
   w.command = "npx bank-cli-for-agents@1.2.3";
-  assert.match((await w.run("fetch", "--help")).out, /Usage: npx bank-cli-for-agents@1\.2\.3 fetch/);
+  assert.match((await w.run("export", "--help")).out, /Usage: npx bank-cli-for-agents@1\.2\.3 export/);
   w.interactive = false;
   assert.match((await w.run("accounts")).error().next_step, /run: npx bank-cli-for-agents@1\.2\.3 setup$/);
 });
@@ -295,7 +284,7 @@ test("errors never contain text from the bank, tokens or login codes", async () 
   await w.connect([account(1, IBAN_A)]);
   w.interactive = false;
   w.failures = [{ match: "/", status: 500, body }];
-  const all = [connect, await w.run("accounts"), await w.run("fetch")].map((r) => r.out + r.err).join();
+  const all = [connect, await w.run("accounts"), await w.run("export")].map((r) => r.out + r.err).join();
   assert.doesNotMatch(all, /secret-from-bank|one-time-login-code/);
   for (const token of w.tokens) assert.ok(!all.includes(token));
 });
@@ -319,18 +308,12 @@ test("switched-off connection checks stop every request", async (t) => {
 
 test("two commands cannot change the data at once, and a lock left behind by a crash is ignored", async () => {
   using w = await World.connected(account(1, IBAN_A));
+  w.interactive = true;
+  w.answers = ["yes", "yes"];
   writeFileSync(join(w.dataDir, "lock"), String(process.pid));
-  assert.equal((await w.run("fetch")).error().code, "busy");
+  assert.match((await w.run("disconnect", "Example Bank")).err, /Another command/);
   writeFileSync(join(w.dataDir, "lock"), "999999999");
-  assert.equal((await w.run("fetch")).code, 0);
-});
-
-test("clear deletes transactions but keeps access", async () => {
-  using w = await World.connected(account(1, IBAN_A, { transactions: [booking("2026-06-01", -5)] }));
-  await w.run("fetch");
-  assert.deepEqual((await w.run("clear")).json(), { deleted: 1 });
-  assert.equal((await w.run("show")).json().transactions.length, 0);
-  assert.equal((await w.run("fetch")).json().accounts[0].new, 1);
+  assert.equal((await w.run("disconnect", "Example Bank")).code, 0);
 });
 
 test("disconnect asks, ends access and deletes only that bank; if ending fails nothing is deleted", async () => {
@@ -339,14 +322,14 @@ test("disconnect asks, ends access and deletes only that bank; if ending fails n
   await w.connect([account(2, IBAN_B)], "Other Bank");
   w.answers = ["no"];
   await w.run("disconnect", "Other Bank");
-  assert.equal((await w.run("show")).json().accounts.length, 2);
+  assert.equal((await w.run("accounts")).json().accounts.length, 2);
   w.answers = ["yes"];
   w.failures = [{ match: "DELETE", status: 500, body: "{}" }];
   assert.equal((await w.run("disconnect", "Other Bank")).code, 4);
-  assert.equal((await w.run("show")).json().accounts.length, 2);
+  assert.equal((await w.run("accounts")).json().accounts.length, 2);
   w.answers = ["yes"];
   w.failures = [];
   assert.equal((await w.run("disconnect", "other")).code, 0);
-  assert.deepEqual((await w.run("show")).json().accounts.map((a: { bank: string }) => a.bank), ["Example Bank"]);
+  assert.deepEqual((await w.run("accounts")).json().accounts.map((a: { bank: string }) => a.bank), ["Example Bank"]);
   assert.deepEqual(w.sessionsEnded, [uuid(101)]);
 });

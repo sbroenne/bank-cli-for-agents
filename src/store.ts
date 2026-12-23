@@ -5,7 +5,6 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import type { Chip, ChipKeys } from "./chip.ts";
-import type { StoredTransaction } from "./data.ts";
 import { CliError, EXIT } from "./errors.ts";
 
 export interface Session {
@@ -28,8 +27,6 @@ export interface Account {
   type?: string;
   currency: string;
   number?: string;
-  last_fetched?: string;
-  transactions: StoredTransaction[];
 }
 
 export interface State {
