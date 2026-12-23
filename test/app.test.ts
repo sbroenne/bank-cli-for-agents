@@ -237,6 +237,7 @@ test("a mistyped application ID is explained and not saved", async () => {
   const wrong = await w.setup();
   assert.equal(wrong.code, 3);
   assert.match(wrong.err, /did not accept.*\n.*control panel/);
+  assert.match((await w.run("accounts")).err, /Setup was started but not finished/);
   w.failures = [];
   assert.equal((await w.setup()).code, 0);
   assert.equal(w.answers.length, 0, "must ask for the ID again");

@@ -57,14 +57,18 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
   let computerChip: Chip | undefined;
   const chip = () => (computerChip ??= deps.chip());
   const open = () => Store.open(deps.dataDir, chip());
+  const applicationId = (store: Store) => {
+    if (!store.state.app_id) throw new CliError("setup_needed", EXIT.needsUser, "Setup was started but not finished.", "Ask the user to run: bank-cli-for-agents setup");
+    return store.state.app_id;
+  };
   const openConnected = async () => {
     const store = await open();
+    applicationId(store);
     if (store.state.accounts.length === 0) throw new CliError("no_accounts", EXIT.needsUser, "No bank is connected yet.", "Ask the user to run: bank-cli-for-agents connect <bank> --country <country>");
     return store;
   };
   const connection = (store: Store) => {
-    if (!store.state.app_id) throw new CliError("setup_needed", EXIT.needsUser, "Setup was started but not finished.", "Ask the user to run: bank-cli-for-agents setup");
-    return new Bank(chip(), store.keys, store.state.app_id, deps.fetch, deps.now);
+    return new Bank(chip(), store.keys, applicationId(store), deps.fetch, deps.now);
   };
 
   const describe = (a: Account, full = false) => ({
