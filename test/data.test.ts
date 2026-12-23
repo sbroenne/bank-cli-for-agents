@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Balance } from "../src/bank.ts";
-import { clean, findOwnTransfers, hideNumbers, readBalances, readTransactions } from "../src/data.ts";
+import { clean, findOwnTransfers, readBalances, readTransactions } from "../src/data.ts";
 import { booking } from "./world.ts";
 
 const balance = (type: string, amount: string, more: Partial<Balance> = {}): Balance => ({ balance_type: type, balance_amount: { currency: "EUR", amount }, ...more });
@@ -39,12 +39,6 @@ test("identical purchases both stay and keep their ids, the same entry twice doe
 
 test("invisible characters are removed", () => {
   assert.equal(clean("pay\u202E me\u200B\u0007 \u{E0041}now\n please\uFE0F"), "pay me now please");
-});
-
-test("numbers in text are hidden, dates and short numbers stay", () => {
-  assert.equal(hideNumbers("NL91 ABNA 0417 1643 00 Rent"), "[number hidden] Rent");
-  assert.equal(hideNumbers("de89370400440532013000"), "[number hidden]");
-  assert.equal(hideNumbers("from 12-34-5/6 on 2026-01-31, invoice 4711", ["123456"]), "from [number hidden] on 2026-01-31, invoice 4711");
 });
 
 function accounts(...lists: Array<Array<[date: string, amount: number, other?: string]>>) {

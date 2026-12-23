@@ -23,7 +23,7 @@ export const addDays = (date: string, days: number) => isoDate(Date.parse(date) 
 export const daysLeft = (until: string, now: number) => Math.max(0, Math.floor((Date.parse(until) - now) / DAY)) || 0;
 export const hash = (...parts: unknown[]) => createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 16);
 
-/** Removes invisible and direction-changing characters, which could hide text from people but not from an AI. */
+/** Removes invisible and direction-changing characters from text shown by this program. */
 export function clean(text: string | undefined | null): string | undefined {
   if (typeof text !== "string") return undefined;
   const result = text
@@ -40,36 +40,7 @@ function toNumber(amount: string): number {
   return n;
 }
 
-// --- Hiding account numbers ---
-
 const compact = (s: string) => s.replace(/[^0-9a-z]/gi, "").toUpperCase();
-
-export function maskNumber(number: string | undefined): string | undefined {
-  if (!number) return undefined;
-  const plain = compact(number);
-  return plain.length >= 8 ? `****${plain.slice(-4)}` : "****";
-}
-
-const NUMBERS = [
-  // International account numbers, in one piece or in groups of four.
-  /(?<![A-Z0-9])[A-Z]{2}\d{2}[A-Z0-9]{11,30}(?![A-Z0-9])/gi,
-  /(?<![A-Z0-9])[A-Z]{2}\d{2}(?:[ -]?[A-Z]{4})?(?:[ -]?(?=[A-Z]{0,3}\d)[A-Z0-9]{4}){2,7}(?:[ -]?\d{1,3}(?!\d))?/gi,
-  // Card numbers in groups.
-  /\d{4}(?:[ -]\d{4}){2,}(?:[ -]\d{1,4}(?!\d))?/g,
-  /\d{4}[ -]\d{6}[ -]\d{5}/g,
-  /\d{7,}/g,
-];
-
-/** Hides the given account numbers and anything else that looks like one. */
-export function hideNumbers(text: string | undefined, known: string[] = []): string | undefined {
-  if (!text) return text;
-  for (const number of known) {
-    const plain = compact(number);
-    if (plain.length >= 5) text = text.replace(new RegExp([...plain].join("[ ./-]?"), "gi"), "[number hidden]");
-  }
-  for (const pattern of NUMBERS) text = text.replace(pattern, "[number hidden]");
-  return text;
-}
 
 // --- Balances ---
 
@@ -105,9 +76,9 @@ export function readTransactions(accountId: string, list: Transaction[]): CleanT
     const amount = toNumber(t.transaction_amount.amount);
     // Some banks already send money out as a negative amount.
     const signed = out ? -Math.abs(amount) : amount;
-    const counterparty = clean(out ? t.creditor?.name : t.debtor?.name);
+    const counterparty = out ? t.creditor?.name : t.debtor?.name;
     const other = out ? t.creditor_account : t.debtor_account;
-    const description = [t.remittance_information?.join(" "), t.bank_transaction_code?.description, t.note].map(clean).find((s) => s);
+    const description = [t.remittance_information?.join(" "), t.bank_transaction_code?.description, t.note].find((s) => s);
     let id: string;
     if (t.entry_reference) {
       id = hash(accountId, t.entry_reference);
@@ -125,11 +96,11 @@ export function readTransactions(accountId: string, list: Transaction[]): CleanT
       amount: signed,
       currency: t.transaction_amount.currency,
       counterparty,
-      counterparty_account: clean(other?.iban || other?.other?.identification),
+      counterparty_account: other?.iban || other?.other?.identification,
       description: description === counterparty ? undefined : description,
       status: STATUS[t.status] ?? "other",
       balance_after: t.balance_after_transaction && toNumber(t.balance_after_transaction.amount),
-      merchant_category_code: clean(t.merchant_category_code),
+      merchant_category_code: t.merchant_category_code,
     });
   }
   return [...result.values()];
