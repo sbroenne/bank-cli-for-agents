@@ -48,6 +48,7 @@ With codes 3, 4 and 5, standard output can still contain a result with a list of
 
 ## Changing this project
 
+- Every change goes through a pull request. Never push to `main`, and merge only when the owner says so.
 - Read-only for good: no payment code, and no new addresses in the list in `src/bank.ts` without the owner's agreement.
 - No further outside packages without the owner's agreement. No install scripts.
 - No weaker fallback when the security chip is missing.
