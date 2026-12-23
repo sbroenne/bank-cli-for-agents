@@ -1,0 +1,20 @@
+<template>
+  <div id="root" data-composition-id="bridge" data-width="1920" data-height="1080" data-duration="13.733333">
+    <div class="clip page" id="bridge-page" data-track-index="0" data-start="0" data-duration="13.733333">
+<div class="tally" id="b-one"><strong><span id="b-banks">0</span>+</strong><span>banks</span></div>
+<div class="tally" id="b-two" style="top:540px"><strong><span id="b-lands">0</span></strong><span>European countries</span></div>
+<div class="tally source" id="b-src">Source: enablebanking.com, December 2026</div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      const n={a:0,b:0}, one=document.querySelector("#b-banks"), two=document.querySelector("#b-lands");
+tl.from("#b-one",{opacity:0,x:60},8.267).to(n,{a:2700,duration:1.9,ease:"power2.out",onUpdate:()=>one.textContent=Math.round(n.a).toLocaleString("en-US")},8.267)
+  .from("#b-two",{opacity:0,x:60},9.667).to(n,{b:30,duration:1.6,ease:"power2.out",onUpdate:()=>two.textContent=Math.round(n.b)},9.667)
+  .from("#b-src",{opacity:0},10.167)
+  .to(".tally",{opacity:0,duration:.35},13.333333);
+      window.__timelines["bridge"] = tl;
+    }
+  </script>
+</template>

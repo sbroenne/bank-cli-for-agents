@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Who’s watching your money? | Bank CLI for Agents</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="assets/three.js"></script>
+  <script src="assets/shapes.js"></script>
+  <script src="assets/timing.js"></script>
+  <style>
+    :root { --ink:#092a31; --teal:#006c63; --mint:#bff5da; --gold:#ffc45c; --coral:#ff6a4d }
+    * { box-sizing:border-box; margin:0; padding:0 }
+    html,body,#root,.page { width:100%; height:100%; overflow:hidden }
+    body { font-family:Inter,sans-serif; color:white; background:#01080c }
+    .clip,.page { position:absolute; inset:0 }
+    #world { position:absolute; inset:0; width:1920px; height:1080px; display:block }
+    .pos { position:absolute; left:120px }
+    .center { position:absolute; width:100%; display:flex; flex-direction:column; align-items:center; text-align:center }
+    .mid { inset:0; justify-content:center; padding-bottom:90px }
+    .display { font-weight:800; letter-spacing:-.05em; line-height:1.04 }
+    .big { font-size:176px; text-shadow:0 0 90px #01080c,0 0 40px #01080c }
+    .huge { font-size:136px; text-shadow:0 0 80px #031419,0 0 34px #031419 }
+    .accent { color:var(--mint) }
+    .head { top:88px; font-size:82px; font-weight:800; letter-spacing:-.045em; text-shadow:0 0 50px #03131a }
+    .days { position:absolute; left:120px; top:214px; width:690px }
+    .day { display:flex; align-items:center; font-size:38px; height:76px; padding:0 30px; margin-bottom:12px; background:rgba(3,19,26,.86); border-radius:18px }
+    .day span { flex:1; font-weight:500 } .day b { color:var(--mint); font-weight:600 } .day .alert { background:var(--coral); color:#2a0a03; border-radius:12px; padding:6px 18px }
+    .saves { position:absolute; right:120px; top:76px; width:930px }
+    .save { display:flex; align-items:center; height:76px; padding:0 34px; margin-bottom:8px; font-size:38px; font-weight:500; background:rgba(3,19,26,.86); border-radius:20px }
+    .save span { flex:1 } .save b { color:var(--gold); font-size:46px; font-weight:800; letter-spacing:-.03em } .save small { font-size:30px; font-weight:500; letter-spacing:0 }
+    .sub { font-size:62px; font-weight:600; letter-spacing:-.03em; color:#ffe2ae; text-shadow:0 0 40px #031217 }
+    .note { width:940px; background:white; color:var(--ink); border-radius:46px; padding:40px 56px 44px; text-align:left; box-shadow:0 40px 120px rgba(4,30,38,.5) }
+    .note-top { display:flex; align-items:center; gap:20px; font-size:31px; font-weight:600; color:#40616a } .note-top span { flex:1 } .note-top i { font-style:normal; font-weight:500 }
+    .note-top img { width:60px; height:60px; background:var(--ink); border-radius:16px; padding:9px }
+    .note h2 { font-size:84px; font-weight:800; letter-spacing:-.05em; margin:20px 0 14px }
+    .note p { display:flex; align-items:center; gap:24px; font-size:45px; font-weight:500; letter-spacing:-.02em; height:78px } .note p b { width:22px; height:22px; border-radius:50% }
+    .c1 { background:var(--coral) } .c2 { background:#f2a62b } .c3 { background:var(--teal) }
+    .tally { position:absolute; right:110px; top:270px; width:600px; text-align:right; font-size:50px; font-weight:500; text-shadow:0 0 30px #021015 }
+    .tally strong { display:block; font-size:196px; line-height:1; font-weight:800; letter-spacing:-.06em; color:var(--mint); font-variant-numeric:tabular-nums }
+    .tally>span { display:block } .source { top:868px; white-space:nowrap; font-size:28px; color:#a7c9c8 }
+    #c-name { font-size:126px; color:var(--ink) } #c-line { font-size:42px; font-weight:500; color:#24535a; margin-top:22px } #c-url { font-size:40px; font-weight:700; color:white; background:var(--teal); border-radius:20px; padding:16px 34px 18px; margin-top:32px }
+    #captions { z-index:10; pointer-events:none }
+    .caption { display:flex; justify-content:center; align-items:flex-end; padding-bottom:46px }
+    .caption span { color:white; background:rgba(3,19,26,.9); padding:9px 24px 13px; border-radius:14px; font-size:37px; font-weight:500; line-height:1.2; text-align:center; max-width:1560px; letter-spacing:-.01em }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="103.000000" data-fps="30" data-width="1920" data-height="1080">
+    <canvas id="world" width="1920" height="1080"></canvas>
+    <div id="night" class="clip" data-composition-id="night" data-composition-src="compositions/night.html" data-start="0.000000" data-duration="5.133333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="daily" class="clip" data-composition-id="daily" data-composition-src="compositions/daily.html" data-start="5.133333" data-duration="13.200000" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="savings" class="clip" data-composition-id="savings" data-composition-src="compositions/savings.html" data-start="18.333333" data-duration="13.433333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="ahead" class="clip" data-composition-id="ahead" data-composition-src="compositions/ahead.html" data-start="31.766667" data-duration="10.400000" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="morning" class="clip" data-composition-id="morning" data-composition-src="compositions/morning.html" data-start="42.166667" data-duration="7.333333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="bridge" class="clip" data-composition-id="bridge" data-composition-src="compositions/bridge.html" data-start="49.500000" data-duration="13.733333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="ideas" class="clip" data-composition-id="ideas" data-composition-src="compositions/ideas.html" data-start="81.366667" data-duration="12.933333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="close" class="clip" data-composition-id="close" data-composition-src="compositions/close.html" data-start="94.300000" data-duration="8.700000" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="captions" class="clip" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="103.000000" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080"></div>
+    <audio id="narration" class="clip" data-start="0" data-duration="103.000000" data-track-index="3" src="assets/voice.flac"></audio>
+    <audio id="music" class="clip" data-start="0" data-duration="103.000000" data-track-index="4" src="assets/music.flac"></audio>
+    <audio id="effects" class="clip" data-start="0" data-duration="103.000000" data-track-index="5" src="assets/effects.flac"></audio>
+  </div>
+  <script src="assets/world.js"></script>
+  <script>window.__timelines["main"] = gsap.timeline({paused:true});</script>
+</body>
+</html>

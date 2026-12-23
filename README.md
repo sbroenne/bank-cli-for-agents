@@ -8,7 +8,7 @@ It lets an AI agent such as Claude, Copilot, Codex or OpenClaw read your bank ba
 
 It cannot move money. There is no payment code in it.
 
-> **This is an early version.** It has been tried with real banks on Windows and on a Mac with an Apple processor, but not yet on an older Intel Mac. The banks tried so far are DKB and Trade Republic. If something does not work with your bank, please [open an issue](https://github.com/sbroenne/bank-cli-for-agents/issues), without real bank data in it.
+> **This is an early version.** It has been tried with two real banks (DKB and Trade Republic) on Windows. On a Mac with an Apple processor it installs and starts, but it has not been used with a real bank there yet. It has not been tried on an older Intel Mac. If something does not work with your bank, please [open an issue](https://github.com/sbroenne/bank-cli-for-agents/issues), without real bank data in it.
 
 ## Example
 

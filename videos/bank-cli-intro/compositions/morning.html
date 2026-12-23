@@ -1,0 +1,20 @@
+<template>
+  <div id="root" data-composition-id="morning" data-width="1920" data-height="1080" data-duration="7.333333">
+    <div class="clip page" id="morning-page" data-track-index="0" data-start="0" data-duration="7.333333">
+<div class="pos" style="top:222px"><div class="note" id="m-note">
+<div class="note-top" id="m-top"><img src="assets/bank.svg"><span>Your assistant</span><i>07:00</i></div>
+<h2 id="m-hi">Good morning.</h2>
+<p id="m-0"><b class="c1"></b>One payment to check: €79</p><p id="m-1"><b class="c2"></b>€240 a year you could save</p><p id="m-2"><b class="c3"></b>Friday looks tight: €120 short</p></div></div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      tl.from("#m-note",{y:420,opacity:0,scale:.9,duration:.8},0.5670000000000001)
+  .from("#m-hi",{opacity:0,y:18,duration:.3},1.167)
+  .from("#m-0,#m-1,#m-2",{opacity:0,x:-30,duration:.35,stagger:.24},1.467)
+  .to("#m-note",{y:-560,opacity:0,duration:.5,ease:"power3.in"},6.833333);
+      window.__timelines["morning"] = tl;
+    }
+  </script>
+</template>

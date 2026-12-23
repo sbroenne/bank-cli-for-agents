@@ -1,0 +1,15 @@
+<template>
+  <div id="root" data-composition-id="close" data-width="1920" data-height="1080" data-duration="8.7">
+    <div class="clip page" id="close-page" data-track-index="0" data-start="0" data-duration="8.7">
+<div class="center" style="top:596px"><div class="display" id="c-name">Bank CLI for Agents</div><div id="c-line">Read-only. Free. Open source.</div>
+<div id="c-url">github.com/sbroenne/bank-cli-for-agents</div></div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      tl.from("#c-name",{y:60,opacity:0,duration:.7},0.5670000000000001).from("#c-line",{y:26,opacity:0,duration:.5},2.4170000000000003).from("#c-url",{scale:.9,opacity:0,duration:.5},3.967);
+      window.__timelines["close"] = tl;
+    }
+  </script>
+</template>
