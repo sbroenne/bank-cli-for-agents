@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare-3d": "npm install --no-save --no-package-lock --ignore-scripts three@0.181.2 esbuild@0.28.2 && esbuild assets/three-parts.mjs --bundle --minify --format=iife --global-name=THREE --outfile=assets/three.js",
     "dev": "npx --yes hyperframes@0.10.65 preview",
     "check": "npx --yes hyperframes@0.10.65 check",
     "render": "npx --yes hyperframes@0.10.65 render",
