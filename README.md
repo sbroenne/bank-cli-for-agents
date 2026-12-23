@@ -6,7 +6,7 @@ It lets an AI agent such as Claude, Copilot, Codex or OpenClaw read your bank ba
 
 It cannot move money. There is no payment code in it.
 
-> **Not released yet.** The package is not on npm. Do not run `npx bank-cli-for-agents` until this note is gone. It has only been tested with made-up data so far, not with a real bank.
+> **Not released yet.** The package is not on npm. Do not run `npx bank-cli-for-agents` until this note is gone. Connecting and reading balances has been tried with two real banks on Windows. Downloading transactions has only been tested with made-up data so far.
 
 ## Example
 
