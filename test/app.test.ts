@@ -30,7 +30,7 @@ test("setup, connect, accounts and export work together", async () => {
       country: "DE",
       name: "Account 1",
       type: "CACC",
-      number: "****2051",
+      number: IBAN_A,
       currency: "EUR",
       balance: 100.5,
       balance_date: "2026-06-14",
@@ -154,7 +154,7 @@ test("a refusal while access is still valid does not send the user to the bank l
   assert.equal((await w.run("accounts")).json().problems[0].code, "bank_failed");
 });
 
-test("account numbers are hidden unless --full is given", async () => {
+test("account numbers and payment text are passed through", async () => {
   using w = await World.connected(
     account(1, IBAN_A, {
       name: `Main ${IBAN_A}`,
@@ -167,11 +167,24 @@ test("account numbers are hidden unless --full is given", async () => {
       ],
     }),
   );
-  const hidden = (await w.run("export")).out + (await w.run("accounts")).out;
-  for (const part of ["20201555", "2020 1555", "1203", "4111", "12345678"]) assert.ok(!hidden.includes(part), part);
-  assert.match(hidden, /invoice 4711/);
-  const full = (await w.run("export", "--full")).out;
-  assert.ok(full.includes("GB33BUKB20201555555555") && full.includes(IBAN_A));
+  const output = (await w.run("export")).out + (await w.run("accounts")).out;
+  for (const part of ["GB33BUKB20201555555555", "GB33 BUKB 2020 1555 5555 55", "DE02 1203 0000 0000 2020 51", "4111 1111 1111 1111", "12345678", "invoice 4711"])
+    assert.ok(output.includes(part), part);
+});
+
+test("export can read only the selected bank", async () => {
+  using w = new World();
+  await w.setup();
+  await w.connect([account(1, IBAN_A, { transactions: [booking("2026-06-01", -1)] })], "Example Bank");
+  await w.connect([account(2, IBAN_B, { transactions: [booking("2026-06-01", -2)] })], "Other Bank");
+  w.interactive = false;
+  w.requests = [];
+
+  const result = await w.run("export", "--bank", "example");
+  assert.equal(result.code, 0, result.err);
+  assert.deepEqual(result.json().accounts.map((a: { bank: string }) => a.bank), ["Example Bank"]);
+  assert.deepEqual(result.json().transactions.map((t: { amount: number }) => t.amount), [-1]);
+  assert.ok(!w.requests.some((request) => request.includes(uuid(2))));
 });
 
 test("transactions are not saved, nothing readable is on disk, and a copy without the chip is useless", async () => {
@@ -246,7 +259,7 @@ test("commands for the user never wait when nobody is at the terminal", async ()
 test("wrong usage is reported as JSON with exit code 2", async () => {
   using w = new World();
   w.interactive = false;
-  for (const argv of [["exprot"], ["export", "--fulll"], ["export", "extra"], ["export", "--since", "2026-02-31"], ["export", "--since", "2027-01-01"], ["connect", "x"], ["connect", "x", "--country", "Germany"]]) {
+  for (const argv of [["exprot"], ["export", "--full"], ["export", "extra"], ["export", "--since", "2026-02-31"], ["export", "--since", "2027-01-01"], ["connect", "x"], ["connect", "x", "--country", "Germany"]]) {
     const result = await w.run(...argv);
     assert.equal(result.code, 2, argv.join(" "));
     assert.equal(result.out, "");

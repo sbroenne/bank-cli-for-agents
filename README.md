@@ -29,7 +29,7 @@ and gets data it can work with (made-up example):
   "amount": -23.8,
   "currency": "EUR",
   "counterparty": "Example Supermarket",
-  "counterparty_account": "****0532",
+  "counterparty_account": "DE02120300000000202051",
   "description": "Card payment 12.05.",
   "status": "booked",
   "balance_after": null,
@@ -105,7 +105,7 @@ Add this to your agent's instructions:
 | `setup` | you | Creates the key and links it to Enable Banking. `--start-over` deletes everything and begins again |
 | `connect <bank> --country DE` | you | Logs in to a bank, or renews access. `--days` changes how long, `--business` is for business accounts |
 | `accounts` | agent | Accounts, current balances and days of access left |
-| `export [--since DATE] [--full]` | agent | Transactions from all accounts, of the last 90 days unless you give a date |
+| `export [--since DATE] [--bank NAME]` | agent | Transactions from all accounts, or only the named bank, of the last 90 days unless you give a date |
 | `disconnect <bank>` | you | Ends access to a bank |
 
 Transactions are not saved, so every `export` asks the banks. They allow only a few reads a day.
@@ -128,7 +128,7 @@ Things it takes care of:
 **How your data is protected**
 
 - Transactions and balances are never saved. The list of your accounts and the bank access are kept in one encrypted file. A copy of it is useless on another computer.
-- Account numbers are hidden in the output, also inside descriptions, unless `--full` is used. Hiding them inside free text is a best effort.
+- Account numbers and payment text are included as the bank sent them.
 - The program only sends requests from a short fixed list, only to Enable Banking.
 - It has one outside part, [Commander](https://github.com/tj/commander.js), which reads the command line. It is fixed to an exact version. Nothing runs during installation.
 

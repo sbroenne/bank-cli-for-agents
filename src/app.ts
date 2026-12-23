@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { Command, CommanderError } from "commander";
 import { accessExpired, Bank, isUuid, unreadable, type BankInfo } from "./bank.ts";
 import type { Chip } from "./chip.ts";
-import { addDays, clean, DAY, daysLeft, findOwnTransfers, hash, hideNumbers, isoDate, maskNumber, readBalances, readTransactions, type CleanTransaction } from "./data.ts";
+import { addDays, clean, DAY, daysLeft, findOwnTransfers, hash, isoDate, readBalances, readTransactions, type CleanTransaction } from "./data.ts";
 import { CliError, EXIT, usage } from "./errors.ts";
 import { Store, whileLocked, type Account } from "./store.ts";
 
@@ -71,22 +71,22 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
     return new Bank(chip(), store.keys, applicationId(store), deps.fetch, deps.now);
   };
 
-  const describe = (a: Account, full = false) => ({
+  const describe = (a: Account) => ({
     id: a.id,
     bank: a.bank,
     country: a.country,
-    name: (full ? a.name : hideNumbers(a.name, a.number ? [a.number] : [])) ?? a.product ?? null,
+    name: a.name ?? a.product ?? null,
     type: a.type ?? null,
-    number: (full ? a.number : maskNumber(a.number)) ?? null,
+    number: a.number ?? null,
     currency: a.currency,
   });
 
   /** Does the work for every account. One failing bank never hides the others. */
-  const forEachAccount = async (store: Store, bank: Bank, work: (a: Account) => Promise<void>) => {
+  const forEachAccount = async (store: Store, bank: Bank, work: (a: Account) => Promise<void>, accounts = store.state.accounts) => {
     const problems: Problem[] = [];
     const ended = new Set(store.state.sessions.filter((s) => !(Date.parse(s.valid_until) > deps.now())).map((s) => s.id));
     let needsUser = false;
-    for (const a of store.state.accounts) {
+    for (const a of accounts) {
       let problem: CliError;
       if (ended.has(a.session_id)) {
         problem = accessExpired();
@@ -219,7 +219,7 @@ Do this soon, because the address stops working after a while. Do not share it w
       if (isUuid(session.session_id)) await bank.endSession(session.session_id).catch(() => {});
       throw new CliError("accounts_not_linked", EXIT.needsUser, "The bank did not share any usable accounts.", "Link the accounts in the Enable Banking control panel, then connect again.");
     }
-    const bankName = clean(info.name) ?? name;
+    const bankName = info.name || name;
     const save = async () => {
       const store = await open();
       const s = store.state;
@@ -235,11 +235,11 @@ Do this soon, because the address stops working after a while. Do not share it w
           session_id: session.session_id,
           bank: bankName,
           country,
-          name: clean(a.name),
-          product: clean(a.product),
-          type: clean(a.cash_account_type),
+          name: a.name,
+          product: a.product,
+          type: a.cash_account_type,
           currency: a.currency,
-          number: clean(a.account_id?.iban || a.account_id?.other?.identification),
+          number: a.account_id?.iban || a.account_id?.other?.identification,
         };
         const saved = s.accounts.find((x) => x.id === id);
         if (saved) Object.assign(saved, fresh);
@@ -255,7 +255,7 @@ Do this soon, because the address stops working after a while. Do not share it w
     const { connected, replaced } = await whileLocked(deps.dataDir, save, 60_000);
     for (const old of replaced) await bank.endSession(old.id).catch(() => {});
     say(`\nConnected for ${daysLeft(session.access.valid_until, deps.now())} days:`);
-    for (const a of connected) say(`  ${[describe(a).name ?? "Account", maskNumber(a.number), a.currency].filter(Boolean).join(" ")}`);
+    for (const a of connected) say(`  ${[describe(a).name ?? "Account", a.number, a.currency].filter(Boolean).join(" ")}`);
     if (usable.length < session.accounts.length) say(`${session.accounts.length - usable.length} more could not be used. Check that they are linked in the Enable Banking control panel.`);
     say("Your agent can now run: bank-cli-for-agents export\nIf you need history older than 90 days, let it do so within an hour. Many banks send it only right after the login.");
   };
@@ -296,25 +296,28 @@ Do this soon, because the address stops working after a while. Do not share it w
     });
   };
 
-  const exportAll = async ({ since, full }: { since?: string; full?: boolean }) => {
+  const exportAll = async ({ since, bank: bankName }: { since?: string; bank?: string }) => {
     const store = await openConnected();
     const bank = connection(store);
+    const connected = [...new Set(store.state.accounts.map((a) => a.bank))];
+    const selectedBank = bankName ? pickName(connected, bankName) : undefined;
+    if (bankName && !selectedBank) throw usage(`No single connected bank matches "${bankName}".`, connected.length > 0 ? `Connected: ${connected.join(", ")}` : "No bank is connected.");
+    const selected = selectedBank ? store.state.accounts.filter((a) => a.bank === selectedBank) : store.state.accounts;
     const from = since ?? addDays(isoDate(deps.now()), -90);
     const received = new Map<string, CleanTransaction[]>();
-    const problems = await forEachAccount(store, bank, async (a) => void received.set(a.id, readTransactions(a.id, await bank.transactions(a.uid, from))));
-    const list = store.state.accounts.map((a) => ({ ...a, transactions: received.get(a.id) ?? [] }));
-    const transfers = findOwnTransfers(list);
-    const own = list.flatMap((a) => (a.number ? [a.number] : []));
+    const problems = await forEachAccount(store, bank, async (a) => void received.set(a.id, readTransactions(a.id, await bank.transactions(a.uid, from))), selected);
+    const list = selected.map((a) => ({ ...a, transactions: received.get(a.id) ?? [] }));
+    const allAccounts = store.state.accounts.map((a) => list.find((item) => item.id === a.id) ?? { ...a, transactions: [] });
+    const transfers = findOwnTransfers(allAccounts);
     print({
       since: from,
-      accounts: list.map((a) => ({ ...describe(a, full), oldest: a.transactions.map((t) => t.date).filter(Boolean).sort()[0] ?? null })),
+      accounts: list.map((a) => ({ ...describe(a), oldest: a.transactions.map((t) => t.date).filter(Boolean).sort()[0] ?? null })),
       transactions: list
         .flatMap((a) => a.transactions.map((t) => ({ account: a.id, t })))
         // Some banks ignore the date and send older ones too.
         .filter(({ t }) => !t.date || t.date >= from)
         .sort((x, y) => x.t.date.localeCompare(y.t.date))
         .map(({ account, t }) => {
-          const hide = (text?: string) => (full ? text : hideNumbers(text, t.counterparty_account ? [...own, t.counterparty_account] : own));
           return {
             id: t.id,
             account,
@@ -322,9 +325,9 @@ Do this soon, because the address stops working after a while. Do not share it w
             value_date: t.value_date ?? null,
             amount: t.amount,
             currency: t.currency,
-            counterparty: hide(t.counterparty) ?? null,
-            counterparty_account: (full ? t.counterparty_account : maskNumber(t.counterparty_account)) ?? null,
-            description: hide(t.description) ?? null,
+            counterparty: t.counterparty ?? null,
+            counterparty_account: t.counterparty_account ?? null,
+            description: t.description ?? null,
             status: t.status,
             balance_after: t.balance_after ?? null,
             merchant_category_code: t.merchant_category_code ?? null,
@@ -380,9 +383,9 @@ Exit codes: 0 fine, 1 problem on this computer, 2 wrong usage, 3 the user must d
     .option("--business", "connect business accounts instead of personal ones")
     .action(connect);
   command("accounts", "List accounts, current balances and days of access left. Contacts the banks", '"balance" is the real balance, or null if the bank does not report it. "available" can include an overdraft.').action(accounts);
-  command("export", "Print transactions from all accounts. Contacts the banks", 'Negative amounts are money out. Leave entries with "own_transfer" out of income and spending.')
+  command("export", "Print transactions. Contacts the banks", 'Negative amounts are money out. Leave entries with "own_transfer" out of income and spending.')
     .option("--since <date>", "first day, such as 2026-01-31 (default: 90 days ago)", date)
-    .option("--full", "show complete account numbers")
+    .option("--bank <name>", "only read accounts at this bank")
     .action(exportAll);
   command("disconnect", "End access to a bank (user only)").argument("<bank>", "name of the bank").action(disconnect);
 
