@@ -147,8 +147,8 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
 
 ${store.keys.publicKey.trim()}
 
-5. Register, then activate the application by linking your own accounts.
-   That keeps it limited to those accounts.
+5. Register, then click "Activate by linking accounts" and link your own accounts.
+   Do not use "Request activation". Linking keeps the application limited to your accounts.
 
 The key above is the public half. It is safe to share. The secret half stays protected by this computer.
 `);
@@ -168,7 +168,7 @@ The key above is the public half. It is safe to share. The secret half stays pro
       });
     say("Enable Banking accepted this computer.");
     if (!application.redirect_urls?.includes(REDIRECT)) say(`Still to do: add this redirect address to the application: ${REDIRECT}`);
-    if (!application.active) say("Still to do: activate the application by linking your accounts in the Enable Banking control panel.");
+    if (!application.active) say("Still to do: click \"Activate by linking accounts\" in the Enable Banking control panel.");
     say("Next: bank-cli-for-agents connect <bank> --country <country>");
   };
 
