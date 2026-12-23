@@ -1,0 +1,53 @@
+{
+  "name": "bank-cli-for-agents",
+  "version": "0.1.0",
+  "description": "Read-only bank command-line tool for AI agents. Lets Claude, Copilot, Codex and OpenClaw read your bank accounts through Enable Banking. No MCP server needed.",
+  "keywords": [
+    "ai-agent",
+    "ai-agents",
+    "bank",
+    "banking",
+    "open-banking",
+    "psd2",
+    "enable-banking",
+    "cli",
+    "read-only",
+    "transactions",
+    "personal-finance"
+  ],
+  "homepage": "https://github.com/sbroenne/bank-cli-for-agents#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sbroenne/bank-cli-for-agents.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sbroenne/bank-cli-for-agents/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "bank-cli-for-agents": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "helper/bin",
+    "AGENTS.md"
+  ],
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "node -e \"if(!fs.existsSync('helper/bin/bank-key-helper'))throw Error('The Mac helper is missing. Packages are made by GitHub, see .github/workflows.')\" && npm run build",
+    "build:mac-helper": "sh helper/build.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}

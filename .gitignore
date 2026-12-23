@@ -1,0 +1,13 @@
+node_modules/
+dist/
+helper/bin/
+*.tgz
+
+# Keys and bank data never belong in this project
+*.pem
+*.key
+*.enc
+*.crt
+key.json
+.env*
+/data/

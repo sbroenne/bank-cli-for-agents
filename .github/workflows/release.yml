@@ -1,0 +1,30 @@
+name: Release
+
+# Hands a new version to npm for approval. It only goes live after the owner approves it on npm.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  stage:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - name: Check that the version matches the tag
+        run: test -f "bank-cli-for-agents-${GITHUB_REF_NAME#v}.tgz"
+      - run: npx --yes npm@12.2.3 stage publish "./bank-cli-for-agents-${GITHUB_REF_NAME#v}.tgz"
