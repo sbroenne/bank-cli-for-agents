@@ -105,7 +105,7 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
       needsUser ||= problem.exit === EXIT.needsUser;
       problems.push({ bank: a.bank, account: a.id, ...problem.toJSON(), next_step: typed(problem.nextStep) });
     }
-    if (problems.length > 0) exit = problems.length < store.state.accounts.length ? EXIT.partial : needsUser ? EXIT.needsUser : EXIT.bank;
+    if (problems.length > 0) exit = problems.length < accounts.length ? EXIT.partial : needsUser ? EXIT.needsUser : EXIT.bank;
     return problems;
   };
 

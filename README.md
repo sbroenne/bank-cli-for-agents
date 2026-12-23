@@ -1,4 +1,6 @@
-# bank-cli-for-agents
+<img src="https://raw.githubusercontent.com/sbroenne/bank-cli-for-agents/main/assets/logo.svg" alt="Bank CLI for Agents logo: a bank roof above a command prompt" width="96" height="96">
+
+# Bank CLI for Agents
 
 **A small, read-only bank tool for AI agents on Windows and Mac.**
 
@@ -6,7 +8,7 @@ It lets an AI agent such as Claude, Copilot, Codex or OpenClaw read your bank ba
 
 It cannot move money. There is no payment code in it.
 
-> **Not released yet.** The package is not on npm. Do not run `npx bank-cli-for-agents` until this note is gone. It has been tried with two real banks (DKB and Trade Republic) on Windows, and not yet on a Mac with a real bank.
+> **This is an early version.** It works on Windows and Mac, but has only been tried with two real banks so far (DKB and Trade Republic). If something does not work with your bank, please [open an issue](https://github.com/sbroenne/bank-cli-for-agents/issues), without real bank data in it.
 
 ## Example
 
@@ -68,9 +70,17 @@ Neither can move money, and neither saves your transactions. Neither can protect
 
 ## Setup
 
-You do these two steps yourself, in your own terminal. Never let an agent do them for you, and never paste the login address into a chat.
+You do the first three steps yourself, in your own terminal. Never let an agent create the key or connect a bank for you, and never paste the login address into a chat.
 
-**1. Create the key**
+**1. Install it**
+
+```
+npm install --global bank-cli-for-agents@0.1.0
+```
+
+The exact version number means nothing changes until you decide to update.
+
+**2. Create the key**
 
 ```
 bank-cli-for-agents setup
@@ -78,7 +88,7 @@ bank-cli-for-agents setup
 
 This creates a secret key that is tied to your computer. It shows you the public half and how to fill in the form for a new application in the Enable Banking control panel, and then asks for the application ID. In that form, choose "Generate outside the browser and import public certificate" and skip the commands the page shows. Link only your own accounts there, so the application stays limited to them.
 
-**2. Connect a bank**
+**3. Connect a bank**
 
 ```
 bank-cli-for-agents connect "Example Bank" --country DE
@@ -90,7 +100,7 @@ If you need history older than 90 days, let your agent run `export --since 2024-
 
 Access lasts up to 90 days. Run the same command again to renew it.
 
-**3. Tell your agent**
+**4. Tell your agent**
 
 Add this to your agent's instructions:
 
@@ -150,7 +160,7 @@ Found a security problem? Please report it privately under [Security](https://gi
 - Windows: `%LOCALAPPDATA%\bank-cli-for-agents`
 - Mac: `~/Library/Application Support/bank-cli-for-agents`
 
-To remove everything: `disconnect` each bank, delete the application in the Enable Banking control panel, then delete this folder. On Windows, two unused keys stay in the chip. They are harmless.
+To remove everything: `disconnect` each bank, delete the application in the Enable Banking control panel, then delete this folder and run `npm uninstall --global bank-cli-for-agents`. On Windows, two unused keys stay in the chip. They are harmless.
 
 ## Privacy
 

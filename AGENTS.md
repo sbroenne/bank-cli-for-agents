@@ -2,7 +2,7 @@
 
 ## Using this tool to answer questions about someone's money
 
-**Not released yet:** the package is not on npm. Do not run it through `npx`. Use it only if the user has already installed it. Once it is released, always use a fixed version, and change the version only when the user asks.
+The user installs it with `npm install --global bank-cli-for-agents@0.1.0`. If it is missing, tell them this command. Always use a fixed version, and change the version only when the user asks.
 
 ### Steps
 
