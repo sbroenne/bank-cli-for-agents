@@ -63,7 +63,7 @@ This creates a secret key that is tied to your computer. It shows you the public
 bank-cli-for-agents connect "Example Bank" --country DE
 ```
 
-Your browser opens the bank's own login. Afterwards it shows a page that cannot be reached. That is expected: copy the whole address of that page and paste it into the terminal.
+Your browser opens the bank's own login. Afterwards it says "can't reach this page" or "localhost refused to connect". That is normal: copy the whole address of that page from the address bar and paste it into the terminal.
 
 Access lasts up to 90 days. Run the same command again to renew it.
 

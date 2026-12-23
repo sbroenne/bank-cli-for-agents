@@ -191,8 +191,14 @@ The key above is the public half. It is safe to share. The secret half stays pro
     const url = URL.parse(login.url);
     if (url?.protocol !== "https:") throw new CliError("bank_failed", EXIT.bank, "Enable Banking did not send a safe login address.", "Try again later.");
     say(`Opening the login for ${clean(info.name)}. If no browser opens, use this address:\n\n${url.href}\n`);
-    say("After the login your browser shows a page that cannot be reached. That is expected.");
-    say("Copy the whole address of that page and paste it here. Do not share it with anyone, including an AI agent.\n");
+    say(`After the login your browser says "can't reach this page" or "localhost refused to connect".
+That is normal. Do not close or refresh the page:
+
+1. Click the address bar of that page and copy the whole address. It starts with https://localhost
+2. Come back here, paste it and press Enter.
+
+Do this soon, because the address stops working after a while. Do not share it with anyone, including an AI agent.
+`);
     deps.openBrowser(url.href);
 
     let code: string | null = null;
@@ -204,7 +210,7 @@ The key above is the public half. It is safe to share. The secret half stays pro
       }
       if (code) break;
       if (tries === 3) throw new CliError("wrong_address", EXIT.needsUser, "That is not the address of this login.", "Run connect again.");
-      say("That is not the address of this login. It starts with https://localhost and is quite long.");
+      say("That is not the address of this login. It starts with https://localhost and is longer than the address bar shows, so select all of it before copying.");
     }
 
     const session = await bank.finishLogin(code);
