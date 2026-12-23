@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Balance } from "../src/bank.ts";
-import { clean, findOwnTransfers, hideNumbers, merge, readBalances, readTransactions } from "../src/data.ts";
-import type { Account } from "../src/store.ts";
+import { clean, findOwnTransfers, hideNumbers, readBalances, readTransactions } from "../src/data.ts";
 import { booking } from "./world.ts";
 
 const balance = (type: string, amount: string, more: Partial<Balance> = {}): Balance => ({ balance_type: type, balance_amount: { currency: "EUR", amount }, ...more });
@@ -38,13 +37,6 @@ test("identical purchases both stay and keep their ids, the same entry twice doe
   assert.equal(readTransactions("a", [entry, entry]).length, 1);
 });
 
-test("history is kept when the bank sends less than was asked for, or nothing", () => {
-  const saved = readTransactions("a", [booking("2025-01-01", -1), booking("2026-03-01", -2)]);
-  const fresh = readTransactions("a", [booking("2026-02-01", -3)]);
-  assert.deepEqual(merge(saved, fresh, "2024-01-01").map((t) => t.amount), [-1, -3]);
-  assert.deepEqual(merge(saved, [], "2024-01-01").map((t) => t.amount), [-1, -2]);
-});
-
 test("invisible characters are removed", () => {
   assert.equal(clean("pay\u202E me\u200B\u0007 \u{E0041}now\n please\uFE0F"), "pay me now please");
 });
@@ -55,19 +47,13 @@ test("numbers in text are hidden, dates and short numbers stay", () => {
   assert.equal(hideNumbers("from 12-34-5/6 on 2026-01-31, invoice 4711", ["123456"]), "from [number hidden] on 2026-01-31, invoice 4711");
 });
 
-function accounts(...lists: Array<Array<[date: string, amount: number, other?: string]>>): Account[] {
+function accounts(...lists: Array<Array<[date: string, amount: number, other?: string]>>) {
   return lists.map((list, i) => ({
-    id: `a${i}`,
-    uid: "",
-    session_id: "",
-    bank: "",
-    country: "",
-    currency: "EUR",
     number: `OWN000${i}`,
     transactions: readTransactions(`a${i}`, list.map(([date, amount, other]) => booking(date, amount, { [amount < 0 ? "creditor_account" : "debtor_account"]: other && { iban: other } }))),
   }));
 }
-const transfers = (list: Account[]) => {
+const transfers = (list: ReturnType<typeof accounts>) => {
   const found = findOwnTransfers(list);
   return list.map((a) => a.transactions.map((t) => found.get(t) ?? null));
 };

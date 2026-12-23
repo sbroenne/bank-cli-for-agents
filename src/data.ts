@@ -1,9 +1,8 @@
 // Turns what banks send into clear, consistent data. Parts are based on BankMCP (MIT, copyright (c) 2026 Nils Smed).
 import { createHash } from "node:crypto";
 import type { Balance, Transaction } from "./bank.ts";
-import type { Account } from "./store.ts";
 
-export interface StoredTransaction {
+export interface CleanTransaction {
   id: string;
   date: string;
   value_date?: string;
@@ -95,11 +94,11 @@ export function readBalances(balances: Balance[]) {
 
 // --- Transactions ---
 
-const STATUS: Record<string, StoredTransaction["status"]> = { BOOK: "booked", PDNG: "pending", HOLD: "pending", SCHD: "scheduled" };
+const STATUS: Record<string, CleanTransaction["status"]> = { BOOK: "booked", PDNG: "pending", HOLD: "pending", SCHD: "scheduled" };
 
-export function readTransactions(accountId: string, list: Transaction[]): StoredTransaction[] {
+export function readTransactions(accountId: string, list: Transaction[]): CleanTransaction[] {
   const counts = new Map<string, number>();
-  const result = new Map<string, StoredTransaction>();
+  const result = new Map<string, CleanTransaction>();
   for (const t of list) {
     if (t.status === "CNCL" || t.status === "RJCT") continue;
     const out = t.credit_debit_indicator === "DBIT";
@@ -136,28 +135,20 @@ export function readTransactions(accountId: string, list: Transaction[]): Stored
   return [...result.values()];
 }
 
-/**
- * Puts a complete new download together with what was saved. Saved transactions from the downloaded period are
- * replaced. The period starts at the oldest one received, because some banks quietly send less than was asked for
- * and older history must then be kept.
- */
-export function merge(saved: StoredTransaction[], fresh: StoredTransaction[], since: string): StoredTransaction[] {
-  const oldest = fresh.reduce((date, t) => (t.date && t.date < date ? t.date : date), "9999");
-  const from = oldest > since ? oldest : since;
-  const ids = new Set(fresh.map((t) => t.id));
-  const kept = saved.filter((t) => t.date < from && t.status !== "pending" && t.status !== "scheduled" && !ids.has(t.id));
-  return [...kept, ...fresh].sort((a, b) => a.date.localeCompare(b.date));
-}
-
 export type TransferBasis = "account_number" | "matching_amount";
 
+interface AccountTransactions {
+  number?: string;
+  transactions: CleanTransaction[];
+}
+
 /** Finds transfers between the user's own accounts: by account number, otherwise by an opposite amount within three days. */
-export function findOwnTransfers(accounts: Account[]): Map<StoredTransaction, TransferBasis> {
-  type Item = { t: StoredTransaction; account: Account; other?: string };
+export function findOwnTransfers(accounts: AccountTransactions[]): Map<CleanTransaction, TransferBasis> {
+  type Item = { t: CleanTransaction; account: AccountTransactions; other?: string };
   const own = new Set(accounts.flatMap((a) => (a.number ? [compact(a.number)] : [])));
   const items: Item[] = accounts.flatMap((account) => account.transactions.map((t) => ({ t, account, other: t.counterparty_account && compact(t.counterparty_account) })));
   const names = (i: Item) => i.other !== undefined && own.has(i.other);
-  const found = new Map<StoredTransaction, TransferBasis>();
+  const found = new Map<CleanTransaction, TransferBasis>();
   for (const i of items) if (names(i)) found.set(i.t, "account_number");
 
   const incoming = Map.groupBy(
@@ -180,7 +171,7 @@ export function findOwnTransfers(accounts: Account[]): Map<StoredTransaction, Tr
     }
   }
   pairs.sort((x, y) => Number(y.byNumber) - Number(x.byNumber) || x.days - y.days);
-  const used = new Set<StoredTransaction>();
+  const used = new Set<CleanTransaction>();
   for (const { a, b, byNumber } of pairs) {
     if (used.has(a.t) || used.has(b.t)) continue;
     for (const { t } of [a, b]) {
