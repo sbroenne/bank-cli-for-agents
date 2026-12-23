@@ -38,6 +38,28 @@ and gets data it can work with (made-up example):
 }
 ```
 
+## Based on BankMCP
+
+This project builds on [BankMCP](https://github.com/noskillish/bankmcp) by Nils Smed. The connection to Enable Banking and the clean-up of transactions started from his code, used under its [MIT licence](LICENSE). Thank you, Nils!
+
+**Why a separate project?** There were two reasons:
+
+- **Smaller.** BankMCP adds your bank to AI apps through MCP, a standard way to connect tools to them. Agents that can already run commands only need the data and can do the calculations themselves.
+- **Tighter protection on one computer.** BankMCP also runs on servers and many kinds of computers. We only support Windows and Mac, so we can rely on their security chips.
+
+| | BankMCP | bank-cli-for-agents |
+|---|---|---|
+| **How it is used** | Connected to an AI app through MCP | Commands an agent runs |
+| **Where it runs** | Your computer or your own server | Only your Windows PC or Mac |
+| **Analysis** | Search, monthly summaries and alerts built in | Left to the agent |
+| **Enable Banking key** | Saved as a file | Tied to your computer's security chip, useless elsewhere |
+| **Web pages** | Runs a small web server for setup and bank logins | None, you paste the address into the terminal |
+| **Bank access lasts** | Up to 180 days | 90 days unless you choose otherwise |
+
+Neither can move money, and neither saves your transactions. Neither can protect you from a harmful program already running under your user account. See [Security](#security) for the details.
+
+**Choose BankMCP** if you want to use it on your phone or in claude.ai, get alerts, or run it on a server. **Choose this project** if your agent can run commands and you want the key and bank access tied to one computer.
+
 ## What you need
 
 - Windows with a security chip (TPM 2.0, standard on Windows 11), or a Mac with one (Apple processor, or Intel with the T2 chip)
@@ -144,7 +166,7 @@ This is free, open-source software under the [MIT licence](LICENSE), without any
 
 ## Independent project
 
-This project is not made, checked or endorsed by Enable Banking, any bank, BankMCP, Anthropic, GitHub, OpenAI or OpenClaw. Parts of the bank connection come from [BankMCP](https://github.com/noskillish/bankmcp), used under its MIT licence. See [LICENSE](LICENSE).
+This project is not made, checked or endorsed by Enable Banking, any bank, BankMCP, Anthropic, GitHub, OpenAI or OpenClaw.
 
 ## Working on it
 
