@@ -2,27 +2,130 @@
 
 # Bank CLI for Agents
 
-**A small, read-only bank tool for AI agents on Windows and Mac.**
+**Ask your AI agent about your money. It can look, but it can't touch.**
 
-It lets an AI agent such as Claude, Copilot, Codex or OpenClaw read your bank balances and transactions through [Enable Banking](https://enablebanking.com). The agent then does the thinking: totals, comparisons, charts, whatever you ask for. No server, no MCP, no cloud service of ours.
-
-It cannot move money. There is no payment code in it.
+Bank CLI for Agents lets GitHub Copilot, Claude Code, Codex, OpenClaw and other agents read your bank balances and transactions. You ask in plain words, and your agent looks it up and works out the answer. It is a small command line tool for Windows and Mac, free and open source, and it reaches more than 2,700 banks in Europe.
 
 [![Watch the film: Who's watching your money?](https://raw.githubusercontent.com/sbroenne/bank-cli-for-agents/main/assets/film.jpg)](https://youtu.be/-qjVClAY3HQ)
 
-[Watch the film](https://youtu.be/-qjVClAY3HQ) · [YouTube channel](https://www.youtube.com/@BankCLIForAgents) · [npm](https://www.npmjs.com/package/bank-cli-for-agents) · [Setup](#setup)
+[Watch the film](https://youtu.be/-qjVClAY3HQ) · [Get started](#get-started) · [Is it safe?](#safe-by-design) · [npm](https://www.npmjs.com/package/bank-cli-for-agents)
 
-## Example
+## What you can ask
 
-You ask your agent: *"How much did I spend on groceries last month?"*
+- "What did I spend on groceries last month?"
+- "Which subscriptions could I cancel?"
+- "Did any of my bills go up?"
+- "Has my refund arrived?"
+- "Will my money last until payday?"
 
-The agent runs:
+Want a chart, a comparison or a spreadsheet? Just ask.
+
+### Or let it check every morning
+
+Many agents can run a task on a schedule, for example with an automation in the GitHub Copilot app. Give yours a morning job:
+
+> Every morning at 7, check my bank transactions. Tell me about payments to shops I have never used before, bills that went up, and whether my money will last until payday.
+
+![A message from your assistant at 7 in the morning: one payment to check, 240 euros a year you could save, and a warning that Friday looks tight](https://raw.githubusercontent.com/sbroenne/bank-cli-for-agents/main/assets/morning.jpg)
+
+*A made-up example. The job has to run on the computer where you set this up, so keep it switched on.*
+
+## How it works
+
+![Enable Banking fetches the data from your banks if you agree, Bank CLI for Agents puts it in one list, and your AI agent answers your questions](https://raw.githubusercontent.com/sbroenne/bank-cli-for-agents/main/assets/bridge.jpg)
+
+It works like those finance apps that show all your accounts in one place. A company called [Enable Banking](https://enablebanking.com) asks your bank for the data, but only if you say yes.
+
+Enable Banking is based in Finland and supervised by the financial regulator there. It is connected to more than 2,700 banks in 30 European countries, and it is free for private use with your own accounts. [See if your bank is on the list](https://enablebanking.com/open-banking-apis).
+
+1. **You say yes.** You log in to your bank in the browser and agree to share your data.
+2. **Enable Banking fetches it** from your bank.
+3. **Bank CLI for Agents puts it in one list,** with all your accounts side by side.
+4. **Your agent reads the list** and answers your question.
+
+It also takes care of the small things that would otherwise lead to wrong answers:
+
+- **Transfers between your own accounts are marked,** so your agent doesn't count them as spending.
+- **Every account is listed once,** even after you renew access.
+- **What you can spend isn't passed off as what you have.** Some banks only report an amount that may include an overdraft. Then the result says so.
+- **If one bank doesn't answer, you still get the others,** with a note about what is missing.
+
+## Safe by design
+
+- **It can't move money.** There is no payment code in it, and there never will be.
+- **Your bank password stays out of it.** You log in to your bank in the browser. Neither this tool nor your agent sees it.
+- **The key is locked to your computer** by its security chip. Copied files are useless anywhere else.
+- **Your transactions are never saved,** and nothing is sent to us.
+
+Three things to keep in mind:
+
+- **The company behind your agent sees what your agent reads.** Choose one you trust.
+- **A harmful program on your computer** could read your bank data too.
+- **Anyone can send you a payment with a message in it,** even one meant to mislead your agent. Agents are told to ignore such messages, but none of them is perfect.
+
+[Security](SECURITY.md) explains all of this in detail, and what to do if your computer gets lost.
+
+## Get started
+
+You need:
+
+- A Windows PC or a Mac with a security chip. Windows 11 PCs have one (TPM 2.0), and so do Macs with an Apple processor or the T2 chip.
+- [Node.js](https://nodejs.org) 24 or newer
+- An account at a [bank on the list](https://enablebanking.com/open-banking-apis)
+
+The first three steps are for you, in your own terminal. Don't leave them to an agent, and never paste the login address into a chat.
+
+**1. Install it**
 
 ```
-bank-cli-for-agents export --since 2026-05-01
+npm install --global bank-cli-for-agents@0.1.0
 ```
 
-and gets data it can work with (made-up example):
+The version number is there on purpose: nothing changes until you decide to update.
+
+**2. Create your key**
+
+```
+bank-cli-for-agents setup
+```
+
+This locks a secret key to your computer. Then it shows you, step by step, how to register it with Enable Banking. The account there is free.
+
+**3. Connect your bank**
+
+```
+bank-cli-for-agents connect "Example Bank" --country DE
+```
+
+Your browser opens your bank's login. When you are done, the browser says it can't reach the page. That is normal: copy the whole address of that page and paste it into the terminal.
+
+**4. Tell your agent**
+
+Add this to your agent's instructions:
+
+> For questions about my money, use `bank-cli-for-agents`. Run `bank-cli-for-agents --help` first and follow its rules.
+
+That's it. Ask your first question!
+
+**Good to know**
+
+- Access normally lasts 90 days. Run the same `connect` command again to renew it.
+- Need older history? Many banks only send entries older than 90 days right after you connect. Let your agent run `bank-cli-for-agents export --since 2024-01-01` within an hour.
+
+## Commands
+
+| Command | Run by | What it does |
+|---|---|---|
+| `accounts` | Agent | Shows your accounts, their balances and how many days of access are left |
+| `export` | Agent | Lists the transactions of the last 90 days. `--since 2026-01-01` picks another start date, `--bank "Example Bank"` reads only one bank |
+| `setup` | Only&nbsp;you | Creates the key and links it to Enable Banking. `--start-over` deletes everything and begins again |
+| `connect` | Only&nbsp;you | Connects a bank or renews access. `--business` is for business accounts, `--days` changes how long access lasts |
+| `disconnect` | Only&nbsp;you | Ends access to a bank |
+
+Balances and transactions are never saved, so `accounts` and `export` ask your banks each time. Banks allow only a few reads a day.
+
+<details>
+<summary>What your agent gets (made-up example)</summary>
 
 ```json
 {
@@ -42,127 +145,9 @@ and gets data it can work with (made-up example):
 }
 ```
 
-## Based on BankMCP
+</details>
 
-This project builds on [BankMCP](https://github.com/noskillish/bankmcp) by Nils Smed. The connection to Enable Banking and the clean-up of transactions started from his code, used under its [MIT licence](LICENSE). Thank you, Nils!
-
-**Why a separate project?** There were two reasons:
-
-- **Smaller.** BankMCP adds your bank to AI apps through MCP, a standard way to connect tools to them. Agents that can already run commands only need the data and can do the calculations themselves.
-- **Tighter protection on one computer.** BankMCP also runs on servers and many kinds of computers. We only support Windows and Mac, so we can rely on their security chips.
-
-| | BankMCP | bank-cli-for-agents |
-|---|---|---|
-| **How it is used** | Connected to an AI app through MCP | Commands an agent runs |
-| **Where it runs** | Your computer or your own server | Only your Windows PC or Mac |
-| **Analysis** | Search, monthly summaries and alerts built in | Left to the agent |
-| **Enable Banking key** | Saved as a file | Tied to your computer's security chip, useless elsewhere |
-| **Web pages** | Runs a small web server for setup and bank logins | None, you paste the address into the terminal |
-| **Bank access lasts** | Up to 180 days | 90 days unless you choose otherwise |
-
-Neither can move money, and neither saves your transactions. Neither can protect you from a harmful program already running under your user account. See [Security](#security) for the details.
-
-**Choose BankMCP** if you want to use it on your phone or in claude.ai, get alerts, or run it on a server. **Choose this project** if your agent can run commands and you want the key and bank access tied to one computer.
-
-## What you need
-
-- Windows with a security chip (TPM 2.0, standard on Windows 11), or a Mac with one (Apple processor, or Intel with the T2 chip)
-- [Node.js](https://nodejs.org) 24 or newer
-- A free Enable Banking account, and a bank that Enable Banking supports
-
-## Setup
-
-You do the first three steps yourself, in your own terminal. Never let an agent create the key or connect a bank for you, and never paste the login address into a chat.
-
-**1. Install it**
-
-```
-npm install --global bank-cli-for-agents@0.1.0
-```
-
-The exact version number means nothing changes until you decide to update.
-
-**2. Create the key**
-
-```
-bank-cli-for-agents setup
-```
-
-This creates a secret key that is tied to your computer. It shows you the public half and how to fill in the form for a new application in the Enable Banking control panel, and then asks for the application ID. In that form, choose "Generate outside the browser and import public certificate" and skip the commands the page shows. Link only your own accounts there, so the application stays limited to them.
-
-**3. Connect a bank**
-
-```
-bank-cli-for-agents connect "Example Bank" --country DE
-```
-
-Your browser opens the bank's own login. Afterwards it says "can't reach this page" or "localhost refused to connect". That is normal: copy the whole address of that page from the address bar and paste it into the terminal.
-
-If you need history older than 90 days, let your agent run `export --since 2024-01-01` within an hour. Many banks send older entries only right after the login.
-
-Access lasts up to 90 days. Run the same command again to renew it.
-
-**4. Tell your agent**
-
-Add this to your agent's instructions:
-
-> For bank questions use `bank-cli-for-agents`. Run `bank-cli-for-agents --help` first and follow its rules.
-
-[AGENTS.md](AGENTS.md) has the full notes for agents.
-
-## Commands
-
-| Command | Who | What it does |
-|---|---|---|
-| `setup` | you | Creates the key and links it to Enable Banking. `--start-over` deletes everything and begins again |
-| `connect <bank> --country DE` | you | Logs in to a bank, or renews access. `--days` changes how long, `--business` is for business accounts |
-| `accounts` | agent | Accounts, current balances and days of access left |
-| `export [--since DATE] [--bank NAME]` | agent | Transactions from all accounts, or only the named bank, of the last 90 days unless you give a date |
-| `disconnect <bank>` | you | Ends access to a bank |
-
-Transactions are not saved, so every `export` asks the banks. They allow only a few reads a day.
-
-Things it takes care of:
-
-- **Every account is listed once**, also after you renew access.
-- **Available money is not called your balance.** Some banks only report what you can spend, which may include an overdraft. Then `balance` is empty and a warning says why.
-- **Transfers between your own accounts are marked**, even if only one of the two banks says where the money went. If neither says it, a matching amount within three days counts as a likely transfer.
-- **One failing bank does not hide the others.** The result says what is missing.
-
-## Security
-
-**How the key is protected**
-
-- **Windows:** the key is created inside the security chip and cannot be copied out, not even by this program. The chip only answers requests to sign.
-- **Mac:** Apple's chip cannot hold the type of key Enable Banking needs. The key is therefore saved locked, and only the chip in this Mac can unlock it. Our small helper unlocks it for a moment to sign, then wipes it. The [helper's source](helper/main.swift) is in this project.
-- There is no weaker fallback. Without a usable chip, setup stops.
-
-**How your data is protected**
-
-- Transactions and balances are never saved. The list of your accounts and the bank access are kept in one encrypted file. A copy of it is useless on another computer.
-- Account numbers and payment text are included as the bank sent them.
-- The program only sends requests from a short fixed list, only to Enable Banking.
-- It has one outside part, [Commander](https://github.com/tj/commander.js), which reads the command line. It is fixed to an exact version. Nothing runs during installation.
-
-**What it cannot protect you from**
-
-- **A harmful program running under your user account** can ask the chip to use the key, and so can read your bank data. You are not asked for each use, because agents must be able to work alone. On a Mac such a program could also catch the key in the moment it is used.
-- **What your agent sees, its provider sees.** Everything `export` prints goes to the AI service you use.
-- **People can write to you through a payment.** A description could contain instructions aimed at your agent. The notes for agents say to ignore them, but no agent is perfect.
-- **Whoever controls your Enable Banking account** can change its settings. Protect it, and its email address, with a second sign-in step.
-
-**If your computer is lost or infected,** delete its application in the Enable Banking control panel. Use a separate application for each computer, so the others keep working.
-
-There is no backup of the key. If the chip is reset, run `setup --start-over` and connect your banks again.
-
-Found a security problem? Please report it privately under [Security](https://github.com/sbroenne/bank-cli-for-agents/security), not as a public issue.
-
-## Where the data is
-
-- Windows: `%LOCALAPPDATA%\bank-cli-for-agents`
-- Mac: `~/Library/Application Support/bank-cli-for-agents`
-
-To remove everything: `disconnect` each bank, delete the application in the Enable Banking control panel, then delete this folder and run `npm uninstall --global bank-cli-for-agents`. On Windows, two unused keys stay in the chip. They are harmless.
+The [notes for agents](AGENTS.md) explain how to read the results and what to do when something fails.
 
 ## Privacy
 
@@ -170,7 +155,7 @@ This program runs only on your computer. Its makers receive nothing: no bank dat
 
 Your bank data goes from your bank to Enable Banking, and from there to your computer. This program passes transactions on to your agent and does not save them. Enable Banking's own privacy terms apply to its part. What you or your agent print with this program may be sent to the AI service you use, under that service's terms.
 
-You can delete what is saved at any time, see [Where the data is](#where-the-data-is).
+You can [remove everything](SECURITY.md#remove-everything) at any time.
 
 ## Terms
 
@@ -178,9 +163,9 @@ This is free, open-source software under the [MIT licence](LICENSE), without any
 
 ## Independent project
 
-This project is not made, checked or endorsed by Enable Banking, any bank, BankMCP, Anthropic, GitHub, OpenAI or OpenClaw.
+This project is not made, checked or endorsed by Enable Banking, any bank, Anthropic, GitHub, OpenAI or OpenClaw.
 
-## Working on it
+## For developers
 
 ```
 npm ci
@@ -191,3 +176,11 @@ node dist/cli.js --help
 ```
 
 On a Mac, also run `npm run build:mac-helper` (needs Apple's command line tools). All tests use made-up data. Set `TEST_REAL_CHIP=1` to include the real security chip; the test keys have their own names and are deleted afterwards.
+
+The film was made by Claude Opus 5.6 in GitHub Copilot, with [HyperFrames](https://github.com/heygen-com/hyperframes), which turns code into video. [See how it is built](videos/bank-cli-intro/README.md).
+
+## Thanks to BankMCP
+
+This project builds on [BankMCP](https://github.com/noskillish/bankmcp) by Nils Smed. The connection to Enable Banking and the clean-up of transactions started from his code, used under its [MIT licence](LICENSE). Thank you, Nils!
+
+**Which one is for you?** BankMCP connects your bank to AI apps such as claude.ai, also on your phone. It has alerts built in and can run on a server. Bank CLI for Agents is for agents that can run commands on your PC or Mac, with the key locked to that one computer. The two projects are independent of each other.
