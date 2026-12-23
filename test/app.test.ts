@@ -272,7 +272,7 @@ test("help works everywhere, before setup", async () => {
     const result = await w.run(...argv);
     assert.equal(result.code, 0);
     assert.equal(result.err, "");
-    assert.match(result.out, /Example:\n  bank-cli-for-agents/);
+    assert.match(result.out, /^Usage: bank-cli-for-agents/);
   }
 });
 

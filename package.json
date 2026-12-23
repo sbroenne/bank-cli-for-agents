@@ -1,7 +1,7 @@
 {
   "name": "bank-cli-for-agents",
   "version": "0.1.0",
-  "description": "Read-only bank command-line tool for AI agents. Lets Claude, Copilot, Codex and OpenClaw read your bank accounts through Enable Banking. No MCP server needed.",
+  "description": "Read-only bank access for AI agents, through Enable Banking.",
   "keywords": [
     "ai-agent",
     "ai-agents",
