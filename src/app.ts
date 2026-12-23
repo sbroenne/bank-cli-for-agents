@@ -133,15 +133,17 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
     if (!appId) {
       say(`
 1. Sign in at https://enablebanking.com/cp/applications and add a new application.
-2. Choose "Production" and provide your own public key. Paste this:
+2. Choose "Production", then "Generate outside the browser and import public certificate".
+3. Fill in the form. Name, description and email are up to you.
+   Allowed redirect URLs:  ${REDIRECT}
+   Privacy URL:            ${HOME}#privacy
+   Terms URL:              ${HOME}#terms
+4. Skip the commands the page shows. Your key already exists.
+   Paste this whole block, with its first and last line, where it asks for the public certificate:
 
 ${store.keys.publicKey.trim()}
 
-3. Redirect address:   ${REDIRECT}
-   Privacy address:    ${HOME}#privacy
-   Terms address:      ${HOME}#terms
-   Name, description and email are up to you.
-4. After saving, activate the application by linking your own accounts.
+5. Register, then activate the application by linking your own accounts.
    That keeps it limited to those accounts.
 
 The key above is the public half. It is safe to share. The secret half stays protected by this computer.

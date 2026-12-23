@@ -55,7 +55,7 @@ You do these two steps yourself, in your own terminal. Never let an agent do the
 bank-cli-for-agents setup
 ```
 
-This creates a secret key that is tied to your computer. It shows you the public half, which you paste into a new application in the Enable Banking control panel, and then asks for the application ID. Link only your own accounts there, so the application stays limited to them.
+This creates a secret key that is tied to your computer. It shows you the public half and how to fill in the form for a new application in the Enable Banking control panel, and then asks for the application ID. In that form, choose "Generate outside the browser and import public certificate" and skip the commands the page shows. Link only your own accounts there, so the application stays limited to them.
 
 **2. Connect a bank**
 
