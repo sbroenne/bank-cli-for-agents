@@ -1,0 +1,15 @@
+<template>
+  <div id="root" data-composition-id="ideas" data-width="1920" data-height="1080" data-duration="12.933333">
+    <div class="clip page" id="ideas-page" data-track-index="0" data-start="0" data-duration="12.933333">
+<div class="center mid"><div class="display huge" id="i-you">What would you<br>ask it to watch?</div></div><div class="center mid"><div class="display huge" id="i-0">Did my refund arrive?</div></div><div class="center mid"><div class="display huge" id="i-1">What did that holiday<br>really cost?</div></div><div class="center mid"><div class="display huge" id="i-2">Which payments do I need<br>for my taxes?</div></div><div class="center mid"><div class="display huge" id="i-any">If you can ask it,<br><span class="accent">it can look into it.</span></div></div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      const go=(id,a,b)=>tl.fromTo(id,{scale:.55,opacity:0,filter:"blur(14px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.42},a).to(id,{scale:1.9,opacity:0,filter:"blur(16px)",duration:.34,ease:"power2.in"},b-.3);
+go("#i-you",.5,2.633);go("#i-0",2.633,4.083);go("#i-1",4.083,6.2829999999999995);go("#i-2",6.2829999999999995,8.616999999999999);go("#i-any",8.667,12.383332999999999);
+      window.__timelines["ideas"] = tl;
+    }
+  </script>
+</template>

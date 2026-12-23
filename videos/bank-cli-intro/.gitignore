@@ -1,0 +1,8 @@
+.hyperframes/
+.media/
+.thumbnails/
+.waveform-cache/
+renders/
+snapshots/
+node_modules/
+assets/three.js

@@ -1,0 +1,17 @@
+<template>
+  <div id="root" data-composition-id="savings" data-width="1920" data-height="1080" data-duration="13.433333">
+    <div class="clip page" id="savings-page" data-track-index="0" data-start="0" data-duration="13.433333">
+<div class="pos head" id="s-head">Once a month</div><div class="saves" id="s-rows"><div class="save" id="s-0"><span>Free trial, now charging</span><b>€72<small> a year</small></b></div><div class="save" id="s-1"><span>Second music subscription</span><b>€132<small> a year</small></b></div><div class="save" id="s-2"><span>Price rise</span><b>€36<small> a year</small></b></div></div>
+<div class="center" style="top:806px"><div class="sub" id="s-sub">a year worth a second look</div></div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      tl.from("#s-0",{x:90,opacity:0,duration:.45},2.783);tl.from("#s-1",{x:90,opacity:0,duration:.45},5.483);tl.from("#s-2",{x:90,opacity:0,duration:.45},7.25);tl.from("#s-head",{y:36,opacity:0},.45)
+  .to("#s-head,#s-rows",{opacity:0,scale:.94,duration:.3,ease:"power2.in"},8.75)
+  .from("#s-sub",{y:30,opacity:0,duration:.5},10.649999999999999).to("#s-sub",{opacity:0,duration:.35},13.033332999999999);
+      window.__timelines["savings"] = tl;
+    }
+  </script>
+</template>

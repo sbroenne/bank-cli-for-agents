@@ -1,0 +1,14 @@
+<template>
+  <div id="root" data-composition-id="ahead" data-width="1920" data-height="1080" data-duration="10.4">
+    <div class="clip page" id="ahead-page" data-track-index="0" data-start="0" data-duration="10.4">
+<div class="pos head" id="a-head">Before it happens</div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      tl.from("#a-head",{y:36,opacity:0},.45).to("#a-head",{opacity:0,duration:.35},10.0);
+      window.__timelines["ahead"] = tl;
+    }
+  </script>
+</template>

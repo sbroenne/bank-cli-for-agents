@@ -187,6 +187,19 @@ test("export can read only the selected bank", async () => {
   assert.ok(!w.requests.some((request) => request.includes(uuid(2))));
 });
 
+test("when the only bank asked for fails, the result does not count as partly worked", async () => {
+  using w = new World();
+  await w.setup();
+  await w.connect([account(1, IBAN_A)], "Example Bank");
+  await w.connect([account(2, IBAN_B)], "Other Bank");
+  w.interactive = false;
+  w.failures = [{ match: `${uuid(1)}/transactions`, status: 401, body: '{"error":"EXPIRED_SESSION"}' }];
+  assert.equal((await w.run("export", "--bank", "example")).code, 3);
+  w.failures = [{ match: `${uuid(1)}/transactions`, status: 500, body: "{}" }];
+  assert.equal((await w.run("export", "--bank", "example")).code, 4);
+  assert.equal((await w.run("export")).code, 5);
+});
+
 test("transactions are not saved, nothing readable is on disk, and a copy without the chip is useless", async () => {
   using w = await World.connected(account(1, IBAN_A, { transactions: [booking("2026-06-01", -5, { creditor: { name: "Example Shop" } })] }));
   const before = readFileSync(join(w.dataDir, "data.enc"));

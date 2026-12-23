@@ -1,0 +1,19 @@
+<template>
+  <div id="root" data-composition-id="daily" data-width="1920" data-height="1080" data-duration="13.2">
+    <div class="clip page" id="daily-page" data-track-index="0" data-start="0" data-duration="13.2">
+<div class="pos head" id="d-head">Every morning</div><div class="days" id="d-days"><div class="day" id="d-0"><span>Monday</span><b class="">All as usual</b></div><div class="day" id="d-1"><span>Tuesday</span><b class="">All as usual</b></div><div class="day" id="d-2"><span>Wednesday</span><b class="alert">1 to check</b></div></div><div class="tally source" id="d-note" style="left:120px;right:auto;top:492px;text-align:left">Example with made-up figures</div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      tl.from("#d-head",{y:36,opacity:0},.75)
+  .from("#d-0",{x:-46,opacity:0,duration:.35},0.817).from("#d-0 b",{opacity:0,duration:.2},1.8170000000000002)
+  .from("#d-1",{x:-46,opacity:0,duration:.35},1.967).from("#d-1 b",{opacity:0,duration:.2},2.967)
+  .from("#d-2",{x:-46,opacity:0,duration:.35},3.633).from("#d-2 b",{scale:.4,opacity:0,duration:.35,ease:"back.out(2)"},6.0329999999999995)
+  .from("#d-note",{opacity:0,duration:.5},7.067).to("#d-note",{opacity:0,duration:.4},12.75)
+   .to("#d-head,#d-days",{opacity:0,x:-60,duration:.4,ease:"power2.in"},12.75);
+      window.__timelines["daily"] = tl;
+    }
+  </script>
+</template>

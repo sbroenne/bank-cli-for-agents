@@ -1,0 +1,15 @@
+<template>
+  <div id="root" data-composition-id="night" data-width="1920" data-height="1080" data-duration="5.133333">
+    <div class="clip page" id="night-page" data-track-index="0" data-start="0" data-duration="5.133333">
+<div class="center" style="top:392px"><div class="display big" id="n-who">Who’s watching<br>your money?</div></div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({paused:true, defaults:{duration:0.6,ease:"power4.out"}});
+      tl.from("#n-who",{scale:.82,opacity:0,filter:"blur(18px)",duration:.55},3.117)
+  .to("#n-who",{scale:1.6,opacity:0,filter:"blur(16px)",duration:.42,ease:"power2.in"},4.683333);
+      window.__timelines["night"] = tl;
+    }
+  </script>
+</template>
