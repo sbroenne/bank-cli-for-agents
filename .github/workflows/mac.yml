@@ -1,0 +1,55 @@
+name: Mac
+
+# GitHub often has no Mac free, and then this test fails after 15 minutes of waiting. So it runs
+# only when the program changes, and again before every release.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/mac.yml
+      - helper/**
+      - src/**
+      - test/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The Mac builds the package, because the Mac helper can only be built there.
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run build:mac-helper
+      - name: Build a test version of the helper that works without a security chip
+        run: swiftc -D SOFTWARE_KEY_FOR_TESTS helper/main.swift -o "$RUNNER_TEMP/test-helper"
+      - run: npm test
+        env:
+          TEST_MAC_HELPER: ${{ runner.temp }}/test-helper
+      - run: npm pack
+      - name: Try the package
+        run: |
+          package="$PWD/$(ls bank-cli-for-agents-*.tgz)"
+          shasum -a 512 "$package"
+          tar -tvf "$package"
+          cd "$RUNNER_TEMP"
+          npx --yes --package "$package" bank-cli-for-agents --help
+          mkdir unpacked && tar -xf "$package" -C unpacked
+          test -x unpacked/package/helper/bin/bank-key-helper
+          lipo unpacked/package/helper/bin/bank-key-helper -verify_arch arm64 x86_64
+          codesign --verify unpacked/package/helper/bin/bank-key-helper
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: bank-cli-for-agents-*.tgz
+          if-no-files-found: error

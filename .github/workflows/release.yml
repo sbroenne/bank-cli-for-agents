@@ -12,8 +12,11 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
+  mac:
+    uses: ./.github/workflows/mac.yml
+
   stage:
-    needs: test
+    needs: [test, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: read
