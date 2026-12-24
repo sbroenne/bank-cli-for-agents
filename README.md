@@ -73,7 +73,7 @@ You need:
 - [Node.js](https://nodejs.org) 24 or newer
 - An account at a [bank on the list](https://enablebanking.com/open-banking-apis)
 
-The first three steps are for you, in your own terminal. Don't leave them to an agent, and never paste the login address into a chat.
+The first three steps are for you, in your own terminal. Don't leave them to an agent, and never paste the login address into a chat. The [step-by-step guide](SETUP.md) shows you what to enter and which buttons to press.
 
 **1. Install it**
 
@@ -83,13 +83,13 @@ npm install --global bank-cli-for-agents@0.1.0
 
 The version number is there on purpose: nothing changes until you decide to update.
 
-**2. Create your key**
+**2. Register your computer**
 
 ```
 bank-cli-for-agents setup
 ```
 
-This locks a secret key to your computer. Then it shows you, step by step, how to register it with Enable Banking. The account there is free.
+This creates a secret key that is locked to your computer. You then register it with Enable Banking, which is free, and tell them which accounts are yours. [Here is how](SETUP.md#part-1-register-your-computer).
 
 **3. Connect your bank**
 
@@ -97,7 +97,9 @@ This locks a secret key to your computer. Then it shows you, step by step, how t
 bank-cli-for-agents connect "Example Bank" --country DE
 ```
 
-Your browser opens your bank's login. When you are done, the browser says it can't reach the page. That is normal: copy the whole address of that page and paste it into the terminal.
+Use the name of your bank and the two letters of its country, such as DE for Germany. Your browser opens your bank's login. You already logged in there once in step 2, and doing it again is normal: this time, your computer gets access.
+
+When you are done, the browser says it can't reach the page. That is normal: copy the whole address of that page and paste it into the terminal.
 
 **4. Tell your agent**
 
@@ -110,6 +112,7 @@ That's it. Ask your first question!
 **Good to know**
 
 - Access normally lasts 90 days. Run the same `connect` command again to renew it.
+- Want to add another bank, or did something go wrong? [The guide helps](SETUP.md#later).
 - Need older history? Many banks only send entries older than 90 days right after you connect. Let your agent run `bank-cli-for-agents export --since 2024-01-01` within an hour.
 
 ## Commands
