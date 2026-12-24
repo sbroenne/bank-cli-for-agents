@@ -15,6 +15,7 @@ test("setup, connect, accounts and export work together", async () => {
   const setup = await w.setup();
   assert.equal(setup.code, 0, setup.err);
   assert.match(setup.out, /BEGIN PUBLIC KEY/);
+  assert.match(setup.out, /\/blob\/main\/SETUP\.md\n/);
   assert.doesNotMatch(setup.out, /PRIVATE/);
   const connect = await w.connect([account(1, IBAN_A, { transactions: [booking("2026-06-01", -12.34, { creditor: { name: "Example Shop" }, remittance_information: ["Order 5"] })] })]);
   assert.equal(connect.code, 0, connect.err);
@@ -256,6 +257,16 @@ test("a mistyped application ID is explained and not saved", async () => {
   w.failures = [];
   assert.equal((await w.setup()).code, 0);
   assert.equal(w.answers.length, 0, "must ask for the ID again");
+});
+
+test("when a command for the user fails, it speaks to the user and shows where to find help", async () => {
+  using w = new World();
+  await w.setup();
+  w.failures = [{ match: "POST /sessions", status: 400, body: '{"error":"NO_ACCOUNTS_ADDED"}' }];
+  const { err } = await w.connect([]);
+  assert.match(err, /\nLink your accounts there, then connect again\.\n/);
+  assert.match(err, /\/SETUP\.md#if-something-doesnt-work\n$/);
+  assert.match(readFileSync(new URL("../SETUP.md", import.meta.url), "utf8"), /^## If something doesn't work$/m);
 });
 
 test("commands for the user never wait when nobody is at the terminal", async () => {

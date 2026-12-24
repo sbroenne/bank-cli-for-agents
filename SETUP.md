@@ -20,7 +20,7 @@ These steps are for you, in your own terminal. Don't leave them to an agent.
 bank-cli-for-agents setup
 ```
 
-This creates your key and shows a block of text that starts with `-----BEGIN PUBLIC KEY-----`. You need it in step 3, so leave the terminal open. The numbered list it shows is the short version of steps 2 to 4 below.
+This creates your key and shows a block of text that starts with `-----BEGIN PUBLIC KEY-----`. You need it in step 3, so leave the terminal open. The numbered list it shows is the short version of steps 2 to 5 below.
 
 ### 2. Sign in at Enable Banking
 
