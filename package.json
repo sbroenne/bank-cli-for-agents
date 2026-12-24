@@ -1,7 +1,7 @@
 {
   "name": "bank-cli-for-agents",
-  "version": "0.1.0",
-  "description": "Read-only bank access for AI agents, through Enable Banking.",
+  "version": "0.1.1",
+  "description": "Ask your AI agent about your money. Read-only access to your bank accounts for Copilot, Claude, Codex and other agents.",
   "keywords": [
     "ai-agent",
     "ai-agents",

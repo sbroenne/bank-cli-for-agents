@@ -78,7 +78,7 @@ The first three steps are for you, in your own terminal. Don't leave them to an 
 **1. Install it**
 
 ```
-npm install --global bank-cli-for-agents@0.1.0
+npm install --global bank-cli-for-agents@0.1.1
 ```
 
 The version number is there on purpose: nothing changes until you decide to update.
@@ -114,6 +114,7 @@ That's it. Ask your first question!
 - Access normally lasts 90 days. Run the same `connect` command again to renew it.
 - Want to add another bank, or did something go wrong? [The guide helps](SETUP.md#later).
 - Need older history? Many banks only send entries older than 90 days right after you connect. Let your agent run `bank-cli-for-agents export --since 2024-01-01` within an hour.
+- To update, run the command from step 1 again. This page always shows the newest version, and your banks stay connected.
 
 ## Commands
 
